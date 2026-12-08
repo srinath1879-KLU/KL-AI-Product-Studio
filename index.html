@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KLU AI-ERP · AI Product Studios Module · Pilot Prototype</title>
+<style>
+:root{--ink:#1d2433;--mut:#5b6474;--line:#e3e6ec;--bg:#f6f7f9;--card:#fff;--pri:#1f3a5f;--ok:#1e8e5a;--warn:#b87100;--bad:#c0392b;
+--PRAJNA:#6b4fbb;--KAVACH:#c8553d;--TERRA:#3c8d4a;--RAKSHA:#3a78b5;--HARITA:#e08a1e}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--pri);color:#fff;padding:9px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:15px;margin:0;font-weight:600}
+header .tag{font-size:11px;background:#ffffff26;padding:2px 9px;border-radius:10px}
+header .who{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header select{padding:5px 6px;border-radius:6px;border:0;max-width:260px}
+.wrap{display:flex;min-height:calc(100vh - 50px)}
+nav{width:240px;background:#fff;border-right:1px solid var(--line);padding:10px 0;flex-shrink:0}
+nav a{display:block;padding:8px 18px;color:var(--ink);text-decoration:none;cursor:pointer;border-left:3px solid transparent}
+nav a:hover{background:#f4f6f9}
+nav a.on{background:#eaf0f8;border-left-color:var(--pri);font-weight:600}
+nav .sec{font-size:11px;text-transform:uppercase;color:var(--mut);padding:12px 18px 4px;letter-spacing:.05em}
+main{flex:1;padding:18px 26px;max-width:1240px;min-width:0}
+h2{margin:0 0 3px;font-size:20px}
+h3{margin:18px 0 8px;font-size:15px}
+.sub{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px;overflow-x:auto}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi .v{font-size:24px;font-weight:700}.kpi .l{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f2f4f7;font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;background:#eef0f4;color:var(--mut);margin:1px 2px 1px 0;white-space:nowrap}
+.pill.ok{background:#e3f4ea;color:var(--ok)}.pill.warn{background:#fdf1dc;color:var(--warn)}.pill.bad{background:#fbe5e2;color:var(--bad)}.pill.info{background:#e7f0fb;color:#2c5f99}
+button{background:var(--pri);color:#fff;border:0;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px}
+button.sec{background:#fff;color:var(--pri);border:1px solid var(--pri)}
+button.sm{padding:3px 8px;font-size:12px}
+button.danger{background:var(--bad)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{font:inherit;padding:5px 7px;border:1px solid #cfd4dc;border-radius:6px;background:#fff}
+textarea{width:100%;min-height:60px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar{height:8px;background:#eef0f4;border-radius:4px;overflow:hidden;min-width:80px}.bar>i{display:block;height:100%;background:var(--pri)}
+.bar.w>i{background:var(--warn)}.bar.b>i{background:var(--bad)}
+.note{background:#fff8e6;border:1px solid #f2dfa7;padding:8px 12px;border-radius:8px;font-size:12.5px;margin-bottom:12px}
+.vis{font-size:11px;color:var(--mut);font-style:italic}
+.mchip{display:inline-block;padding:2px 9px;border-radius:10px;color:#fff;font-size:11px;font-weight:600}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;display:none;z-index:9;max-width:380px}
+.ring{border-left:4px solid var(--line);padding:6px 10px;margin:6px 0;background:#fafbfc;border-radius:0 6px 6px 0}
+.muted{color:var(--mut)}.small{font-size:12px}
+.flag{color:var(--bad);font-size:12px}
+details summary{cursor:pointer;font-weight:600;margin:4px 0}
+@media(max-width:860px){nav{display:none}.g3,.g4{grid-template-columns:1fr 1fr}main{padding:12px}}
+@media print{header,nav,button,.noprint{display:none!important}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>KLU AI-ERP · AI Product Studios</h1>
+  <span class="tag">Pilot prototype v0.9 · sample data</span>
+  <span class="tag" id="weekTag"></span>
+  <div class="who">
+    <span class="small">Sign in as</span>
+    <select id="roleSel" aria-label="Role"></select>
+    <select id="whoSel" aria-label="User"></select>
+  </div>
+</header>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ====================================================================
+   KLU AI-ERP — AI Product Studios module, pilot prototype
+   Source: "KLEF AI Product Studios – Student Benefit Blueprint" (Dec 2026)
+   + Feasibility & Gap Analysis report (8 Dec 2026).
+   Everything runs in this one file; data is kept in this browser only.
+   ==================================================================== */
+
+const STORE_KEY='klu_aips_pilot_v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const avg=a=>a.length?sum(a)/a.length:null;
+const pct=(x,d=0)=>x==null?'—':(x*100).toFixed(d)+'%';
+const r1=x=>x==null?'—':(Math.round(x*10)/10).toString();
+const $=id=>document.getElementById(id);
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function today(off=0){const d=new Date();d.setDate(d.getDate()+off);return d.toISOString().slice(0,10)}
+function daysAgo(iso){return Math.floor((Date.now()-new Date(iso).getTime())/86400000)}
+
+/* ---------------- Reference data from the Blueprint ---------------- */
+const MISSIONS=[
+ {id:'PRAJNA',vision:'Sovereign AI built in India, for India.',mission:'Build Indian-language and generative AI, AI engineering, trustworthy AI, data and decision intelligence, edge AI and AI silicon.',ssc:'IT-ITeS; Electronics and Hardware',sscUse:'AI job-role skills, FutureSkills-type course subsidies, apprenticeships, chip and device roles.',acad:170},
+ {id:'KAVACH',vision:'A safer, fairer, trusted digital Bharat.',mission:'Build AI for fraud and cyber defence, legal and compliance, government services, and money and commerce.',ssc:'BFSI; IT-ITeS',sscUse:'Fintech and cyber roles, bank and insurer apprenticeships.',acad:53},
+ {id:'TERRA',vision:'Intelligence for the earth, climate, cities and energy.',mission:'Build AI for earth observation, climate, air, water and disaster response, smart cities, construction, mobility and energy.',ssc:'Power; Green Jobs; Telecom',sscUse:'Energy, solar and smart-meter skilling, utility and CSR-linked projects.',acad:87},
+ {id:'RAKSHA',vision:'Healthier lives and safer, smarter industry.',mission:'Build AI for diagnosis, hospitals, medicines, public health and care, and for factories, robots and supply chains.',ssc:'Healthcare; Capital Goods; Automotive; Instrumentation',sscUse:'Health-tech and industrial-AI roles, placement-linked training with OEMs.',acad:99},
+ {id:'HARITA',vision:'AI for the farmer, the food chain and every learner.',mission:'Build AI for crops, markets, aquaculture and dairy, food safety and life sciences, and for learning, careers, media and heritage.',ssc:'Agriculture; Food Processing; Media and Entertainment',sscUse:'Agri-tech, food-safety and media-AI skills and field partners.',acad:123}];
+
+const STUDIOS=[
+ {id:'S1',name:'Foundation AI',m:'PRAJNA',vision:'Generative, language, speech and multimodal AI, AI for code, AI evaluation.',mission:'Build copilots, Indic speech and vision-language systems, developer tools and safety tests.',gain:'GenAI and LLM engineering skills.',extra:['LLMs and RAG','Agent frameworks','Indic NLP and speech','MLOps'],
+  hubs:[['CogniCraft','generative AI, agents and RAG'],['VaaniLab','Indic language and speech AI'],['OmniSense','multimodal and vision-language AI'],['DevGenie','AI for code and MLOps'],['EvalArena','trustworthy AI, evaluation, safety and privacy']]},
+ {id:'S2',name:'Data & Edge Intelligence',m:'PRAJNA',vision:'Forecasting, optimisation, knowledge AI, edge AI and AI silicon.',mission:'Build prediction, optimisation, knowledge and on-device AI products.',gain:'ML, edge and hardware-aware AI skills.',extra:['Time-series forecasting','Optimisation / OR','Edge and embedded ML','IoT sensing'],
+  hubs:[['ChronoCast','forecasting and recommender AI'],['QuantumLeap','optimisation and quantum computing'],['KnowledgeLoom','knowledge and research AI'],['EdgeSpark','edge AI and IoT sensing'],['KernelCraft','AI hardware, silicon and space electronics']]},
+ {id:'S3',name:'Trust & Justice',m:'KAVACH',ethics:true,vision:'Fraud, cybersecurity, legal, compliance and civic AI.',mission:'Build tools that detect fraud, secure systems and widen access to justice and services.',gain:'Security, legal-tech and GovTech skills.',extra:['Cybersecurity fundamentals','Fraud analytics','Legal and regulatory NLP'],
+  hubs:[['ShieldAI','fraud and scam AI'],['CyberKavach','cybersecurity'],['LexAI','legal AI and access to justice'],['RegComply','compliance and RegTech AI'],['JanSeva AI','GovTech and civic-service AI']]},
+ {id:'S4',name:'Digital Economy',m:'KAVACH',ethics:true,vision:'Credit, personal finance, SME finance, retail and marketplaces.',mission:'Build AI for lending, money management, accounting and commerce.',gain:'Fintech and retail-AI skills.',extra:['Financial data analytics','Credit-risk modelling','Recommender systems'],
+  hubs:[['FinSight','credit and lending AI'],['PaisaPal','personal finance and insurance AI'],['KhataMind','SME finance, accounting and payroll AI'],['ShopSense','retail and marketing AI'],['BazaarAI','marketplaces and conversational commerce']]},
+ {id:'S5',name:'Earth & Climate',m:'TERRA',vision:'Earth observation, climate, air, water and disaster response.',mission:'Build satellite, climate, air, water and emergency-response AI.',gain:'Geospatial and climate-data skills.',extra:['Remote sensing and GIS','Climate data','Spatial ML'],
+  hubs:[['GeoMind','earth observation and geospatial AI'],['ClimaSense','climate and heat AI'],['VayuAI','air and environment AI'],['JalAI','water AI'],['RakshaAI','disaster and emergency AI']]},
+ {id:'S6',name:'Cities, Mobility & Energy',m:'TERRA',vision:'Smart cities, construction, transport, solar and power systems.',mission:'Build AI for urban assets, mobility, renewable energy and the grid.',gain:'Smart-city and energy-AI skills.',extra:['Urban data','Power systems basics','Optimisation'],
+  hubs:[['CityPulse','smart-city AI'],['BuildSmart','construction and built-environment AI'],['MoveMind','mobility and transport AI'],['GridGenie','solar and storage AI'],['PowerPulse','grid and power-systems AI']]},
+ {id:'S7',name:'Health & Care',m:'RAKSHA',ethics:true,vision:'Diagnostics, hospitals, medicines, public health and assistive care.',mission:'Build screening, clinical-workflow, pharmacy and community-health AI.',gain:'Health-AI skills in a regulated domain.',extra:['Medical imaging basics','Health data standards','Regulated AI and ethics'],
+  hubs:[['MediMind','diagnostic and screening AI'],['CareFlow','hospital and clinical-workflow AI'],['PharmaAI','medicines and pharmacy AI'],['JanArogya','public and community-health AI'],['SahayAI','assistive, rehab and wellbeing AI']]},
+ {id:'S8',name:'Industry & Supply Chain',m:'RAKSHA',vision:'Predictive maintenance, quality, robotics, logistics and procurement.',mission:'Build AI that keeps machines running and goods moving.',gain:'Industrial-AI and robotics skills.',extra:['Computer vision','Predictive maintenance','Robotics (ROS)'],
+  hubs:[['FactoryBrain','predictive maintenance AI'],['QualityEye','industrial vision and quality AI'],['SimBot','robotics and automation AI'],['FlowOptima','logistics and cold-chain AI'],['SupplyNet','supply-chain and procurement AI']]},
+ {id:'S9',name:'Agri, Food & Life Sciences',m:'HARITA',vision:'Crops, farm markets, aquaculture, dairy, food safety, bio and materials.',mission:'Build AI that helps farmers, food producers and life-science labs.',gain:'Agri-tech and bio-AI skills.',extra:['Agri data','Bioinformatics basics','Computer vision'],
+  hubs:[['KrishiAI','crop and pest AI'],['MandiMind','farm advisory and agri-market AI'],['AquaAI','aquaculture, dairy and livestock AI'],['FoodSafe','food science and safety AI'],['BioGenix','bio, molecular and materials AI']]},
+ {id:'S10',name:'Learning, Careers & Culture',m:'HARITA',vision:'Tutors, careers, games and XR, media and heritage.',mission:'Build tutors, career tools, games, media and heritage AI.',gain:'Edtech, HR-tech, XR and media skills.',extra:['Learning analytics','NLP','XR and game engines'],
+  hubs:[['LearnLoop','education AI'],['TalentLens','careers, skills and HR AI'],['PixelVerse','games, XR and digital twins'],['MuseAI','media and creative AI'],['SanskritiAI','heritage, culture and tourism AI']]}];
+const LAB_HUBS=['EdgeSpark','KernelCraft','QualityEye','SimBot']; // hardware needed — "software-only" exception (report issue)
+const HUBS=[];STUDIOS.forEach(s=>s.hubs.forEach(([n,d])=>HUBS.push({name:n,desc:d,studio:s.id,lab:LAB_HUBS.includes(n)})));
+const CHRONO=['CanteenCast','ElectiveGuide','MixMind','MilletPlate','ChurnWatch','CollegeCompass','MockMaster','ScholarMatch','PriceSignal','DairyCast'];
+const BASE_SKILLS=['Python','Data structures','DBMS','Machine learning','Software engineering'];
+const SKILL_COURSE={'Python':'Problem solving with Python','Data structures':'Data Structures','DBMS':'Database Management Systems','Machine learning':'Machine Learning','Software engineering':'Software Engineering'};
+const SSC_LIST=[['IT-ITeS',9.5],['Electronics and Hardware',9.0],['Telecom',8.5],['Automotive',8.0],['Green Jobs',8.0],['Power',8.0],['BFSI',7.5],['Capital Goods',7.5]];
+const BENEFIT=[
+ {sem:'Y2 Sem 2',Academics:'Skill map, core courses linked to the Product',Innovation:'Problem choice, first prototype',Research:'Literature and dataset study',Placements:'Mentor contact begins',Live:'Conferences, Academic Mentors, Sector Skill Councils'},
+ {sem:'Y3 Sem 1',Academics:'Applied projects, weekly assessments',Innovation:'Working features, user tests',Research:'Experiments and evaluation',Placements:'Internship and referral readiness',Live:'Hackathons, Internships, Funding calls'},
+ {sem:'Y3 Sem 2',Academics:'Capstone-grade evidence',Innovation:'Deployed product, demo',Research:'Paper, dataset or copyright draft',Placements:'Portfolio and interviews with mentor companies',Live:'Placement drives, startup funding, referrals'}];
+const OTHER=['EEE','ME','CE','BT'];const NONENG=['MGMT','COMM'];
+const SLOT_LIMIT={'CSE':2,'AI&DS':2,'ECE':1,'OTHER':1};
+const slotOf=d=>OTHER.includes(d)?'OTHER':d;
+const ROLES={student:'Student',guide:'Faculty Guide / Mentor',hod:'Head of Department',principal:'Principal',deansd:'Dean Skill Development',deanac:'Dean Academics',provc:'Pro VC',president:'President'};
+const ADMIN=['deansd','deanac','provc','president'];
+
+/* ---------------- Navigation = visibility rules ---------------- */
+const NAV={
+ student:[['Product','home','My Product'],['Product','log','Weekly Log'],['Product','marks','My Assessment'],['Product','opps','Opportunities'],['Product','portfolio','Portfolio'],['More','propose','Propose a Problem'],['More','policy','IP & Data Declaration'],['More','catalog','Studios Catalogue']],
+ studentNew:[['Start','register','Join a Product'],['Start','opps','Opportunities'],['Start','propose','Propose a Problem'],['Start','catalog','Studios Catalogue']],
+ guide:[['Guide','gproducts','My Products'],['Guide','greview','Weekly Review'],['Guide','gindiv','Individual Assessment'],['Guide','gmeet','Mentor Meetings'],['Guide','ggate','Stage-Gate Recommendation'],['More','catalog','Studios Catalogue']],
+ hod:[['Department','hod','Department Dashboard'],['Department','acload','Guide Workload'],['More','catalog','Studios Catalogue']],
+ principal:[['College','principal','College Dashboard'],['College','outcomes','Outcomes'],['More','catalog','Studios Catalogue']],
+ deansd:[['Skill Development','sdteams','Teams & Registration'],['Skill Development','sdcatalog','Catalogue & Pilot Scope'],['Skill Development','sdskill','Skill Maps & Certifications'],['Skill Development','sdmentors','Mentor Network & SSCs'],['Skill Development','sdprop','Problem Proposals'],['Skill Development','sdfeeds','Opportunity Feeds'],['Skill Development','sdgate','Stage-Gate Decisions'],['Skill Development','outcomes','Outcomes'],['Pilot','test','Pilot Test & Evaluation']],
+ deanac:[['Academics','acscheme','Credit & Evaluation Scheme'],['Academics','acmarks','Marks Register'],['Academics','acy4','Year-4 Continuity'],['Academics','acload','Guide Workload'],['Pilot','test','Pilot Test & Evaluation']],
+ provc:[['Pro VC','pvcompute','Compute Budget'],['Pro VC','pvethics','IP, Data & Ethics'],['Pro VC','pvmou','MoUs & Partners'],['Pro VC','outcomes','Outcomes'],['Pilot','test','Pilot Test & Evaluation']],
+ president:[['President','exec','Executive Dashboard'],['President','outcomes','Outcomes'],['Pilot','test','Pilot Test & Evaluation']]};
+
+/* ---------------- State ---------------- */
+let S=null;
+const U={role:'student',who:null,page:'home',sel:{}};
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const t=localStorage.getItem(STORE_KEY);if(t){S=JSON.parse(t);return true}}catch(e){}return false}
+function audit(what){S.audit.unshift({t:new Date().toLocaleString(),who:ROLES[U.role]+(U.who?' · '+U.who:''),what});if(S.audit.length>300)S.audit.length=300}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+
+function seed(){
+ const R=rng(1672),pick=a=>a[Math.floor(R()*a.length)],ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+ const FN=['Aarav','Ananya','Bhavya','Charan','Deepika','Eshwar','Gayathri','Harsha','Ishita','Jayanth','Keerthi','Lokesh','Meghana','Nikhil','Pranavi','Rahul','Sahithi','Tarun','Uday','Vaishnavi','Yashwanth','Sneha','Karthik','Divya','Manoj','Pooja','Ravi','Swathi','Vamsi','Lahari','Akhil','Bindu','Chaitanya','Harika','Kiran','Mounika','Naveen','Priya','Sai','Tejaswi'];
+ const LN=['Reddy','Rao','Naidu','Varma','Sharma','Kumar','Chowdary','Prasad','Gupta','Raju','Murthy','Sastry','Yadav','Shetty','Iyer'];
+ const SK=['Python','Data structures','DBMS','Machine learning','Software engineering','Time-series forecasting','Optimisation / OR','Edge and embedded ML','IoT sensing','Deep learning','NLP','Computer vision','Cloud','Web development'];
+ let n=1;
+ const mk=d=>{const sk=[...new Set(Array.from({length:ri(3,5)},()=>pick(SK)))];return{roll:'2400'+String(30000+n++).padStart(6,'0'),name:pick(FN)+' '+pick(LN),dept:d,cgpa:+(6.2+R()*3.5).toFixed(2),skills:sk,product:null,head:false,ip:false,certs:[ri(10,95),ri(0,90),ri(0,80),ri(0,60)],tier:null,hubProject:null,internship:'',silent:false,cohort:'2024–28'}};
+ const config={week:4,sem:0,weeksPerSem:16,pilotStudios:['S2'],schemeApproved:false,locked:{},
+  sems:[{name:'Y2 Sem 2',stage:'Choose problem, form batch, study the skill map, first prototype',code:'AIPS-1 (proposed)',ltps:'0-0-4-0',credits:2},
+        {name:'Y3 Sem 1',stage:'Build core features, test with real users, weekly assessments',code:'AIPS-2 (proposed)',ltps:'0-0-6-0',credits:3},
+        {name:'Y3 Sem 2',stage:'Harden, deploy, document, present to mentors and recruiters',code:'AIPS-3 (proposed)',ltps:'0-0-6-0',credits:3}],
+  weights:{weekly:40,contrib:10,peer:10,gate:20,viva:20},
+  rhythm:{guide:1,assigned:2,hub:4,studio:16,mission:52},
+  compute:{gpu:40,llm:5000},
+  certs:['Cert slot 1 – Cloud / platform job-role certification','Cert slot 2 – Programming / developer certification','Cert slot 3 – Data / database certification','Cert slot 4 – AI/ML domain certification'],
+  ipStatus:'Draft – pending Pro VC approval',
+  ipText:'1. Student teams own the code they write, with a non-exclusive licence to KLU for teaching, accreditation and showcase use.\n2. Where an MoU partner supplies data, labs or problem statements, the MoU\'s IP clause applies and overrides clause 1.\n3. If a Product becomes a startup, revenue-share and equity with KLU follow the student-startup policy.\n4. Personal data may be used only with consent and purpose limitation under the DPDP Act 2023; health, finance and legal Products need ethics clearance before user testing.\n5. Open-source components must keep their licence terms; licences are declared in the repository.',
+  demoDay:'',scaleDecision:null};
+ const faculty=[['F01','Dr. R. Varma (sample)','CSE'],['F02','Dr. S. Lakshmi (sample)','AI&DS'],['F03','Dr. P. Kiran (sample)','ECE'],['F04','Dr. M. Reddy (sample)','CSE'],['F05','Dr. N. Prasad (sample)','AI&DS'],['F06','Dr. V. Teja (sample)','EEE'],['F07','Dr. K. Anitha (sample)','ME'],['F08','Dr. B. Suresh (sample)','CSE']].map(([id,name,dept])=>({id,name,dept}));
+ const products=[];
+ for(let i=0;i<500;i++){const h=Math.floor(i/10),hub=HUBS[h],st=STUDIOS.find(s=>s.id===hub.studio);
+  const named=h===5;const id='P'+String(i+1).padStart(3,'0');
+  products.push({id,hub:h,name:named?CHRONO[i%10]:hub.name+' Product '+(i%10+1),named,
+   desc:id==='P051'?'Demand forecasting for college canteens.':(named?'Problem statement to be finalised with Hub mentors.':'Product slot – problem to be named by the Hub.'),
+   status:'Open',guide:null,source:'Catalogue',personalData:false,ethics:st.ethics?'Review required':'Not required',
+   gpuUsed:0,llmUsed:0,gpuAlloc:config.compute.gpu,llmAlloc:config.compute.llm,labAllotted:false,exception:false,headConfirmed:false,
+   gate:{},y4:'',deployed:false,users:0,papers:0,repo:'',meet:[]});}
+ const P=id=>products.find(p=>p.id===id);
+ const students=[];
+ const pilot=['P051','P052','P053','P054','P055','P056','P057','P058','P059','P060','P081','P091'];
+ const guides={P051:'F01',P052:'F01',P061:'F01',P062:'F01',P063:'F01',P053:'F02',P054:'F02',P055:'F03',P056:'F03',P057:'F04',P058:'F04',P059:'F05',P060:'F05',P081:'F06',P091:'F06'};
+ Object.entries(guides).forEach(([p,g])=>P(p).guide=g);
+ const silentAt={P053:2,P057:4,P081:1,P091:5};
+ pilot.forEach((pid,k)=>{const slots=['CSE','CSE','AI&DS','AI&DS','ECE',OTHER[k%4]];if(pid==='P060')slots.pop();
+  slots.forEach((d,j)=>{const s=mk(d);s.product=pid;s.tier='Product';s.head=j===0;s.ip=R()>.3;if(silentAt[pid]===j)s.silent=true;students.push(s)});
+  const p=P(pid);p.status=pid==='P060'?'Forming':'Active';p.gpuUsed=ri(4,30);p.llmUsed=ri(500,3500);p.repo='git.klu.example/aips/'+pid.toLowerCase();});
+ P('P091').gpuUsed=38;P('P091').llmUsed=4700;P('P081').labAllotted=true;
+ P('P055').personalData=true;P('P055').ethics='Pending';P('P058').personalData=true;P('P058').ethics='Cleared';
+ P('P051').users=40;
+ ['CSE','CSE','AI&DS','AI&DS','ECE','EEE','ME','CE','BT','CSE','AI&DS','ECE','ME','EEE','CSE','AI&DS','CE','BT'].forEach(d=>students.push(mk(d)));
+ ['MGMT','MGMT','MGMT','COMM','COMM','COMM'].forEach(d=>students.push(mk(d)));
+ students[3].internship='[Sample] Summer AI/ML internship – Hyderabad';
+ const logs=[],reviews=[];
+ const TXT=['Cleaned canteen sales data and built baseline model','Read two papers on demand forecasting','Set up repository, CI and data pipeline','Interviewed users and refined problem statement','Built first prototype screen','Tuned model and compared metrics','Wrote unit tests and fixed bugs'];
+ for(let w=1;w<=4;w++){students.filter(s=>s.product).forEach(s=>{
+   if(s.silent&&R()>.4)return;
+   logs.push({roll:s.roll,product:s.product,sem:0,week:w,hours:s.silent?ri(1,3):ri(5,10),commits:s.silent?ri(0,1):ri(3,14),text:pick(TXT),blockers:R()>.8?'Waiting for dataset access from partner':''});});
+  if(w<=3)pilot.forEach(pid=>{if(pid==='P056'&&w===3)return;reviews.push({product:pid,sem:0,week:w,by:P(pid).guide,scores:{progress:ri(5,9),quality:ri(5,9),teamwork:ri(5,9),learning:ri(5,9)},comment:'[Sample] Good progress; tighten scope.'})});}
+ pilot.forEach(pid=>{P(pid).meet.push({ring:'assigned',sem:0,week:2,note:'[Sample] Weekly sync'});if(pid!=='P057')P(pid).meet.push({ring:'assigned',sem:0,week:4,note:'[Sample] Review of baseline'});});
+ ['P051','P052','P053'].forEach(pid=>P(pid).meet.push({ring:'hub',sem:0,week:4,note:'[Sample] Hub product review'}));
+ const feeds=[
+  {id:'f1',type:'Hackathon',title:'[Sample] National government AI hackathon – forecasting track',m:'PRAJNA',st:'S2',deadline:today(20),owner:'Dean SD – Global Challenges & Hackathons cell',updated:today(-2),aud:'students',detail:'Prize pool, internship and full-time conversion track'},
+  {id:'f2',type:'Hackathon',title:'[Sample] Corporate edge-AI challenge',m:'PRAJNA',st:'S2',deadline:today(35),owner:'Dean SD – Global Challenges & Hackathons cell',updated:today(-5),aud:'students',detail:'Shortlisted teams get mentor review'},
+  {id:'f3',type:'Hackathon',title:'[Sample] FinTech fraud-detection hackathon',m:'KAVACH',st:'S3',deadline:today(28),owner:'Dean SD – Global Challenges & Hackathons cell',updated:today(-3),aud:'students',detail:'Open to S3/S4 Products'},
+  {id:'f4',type:'Internship',title:'[Sample] AI/ML intern – Hyderabad (stipend)',m:'PRAJNA',st:'S2',deadline:today(12),owner:'Placement Office',updated:today(-1),aud:'students',detail:'Eligibility: Y3, CGPA ≥ 7.0'},
+  {id:'f5',type:'Internship',title:'[Sample] Data science research intern – remote',m:'PRAJNA',st:'S2',deadline:today(40),owner:'Placement Office',updated:today(-21),aud:'students',detail:'Research-track Products preferred'},
+  {id:'f6',type:'Conference',title:'[Sample] AI industry summit – Bengaluru',m:'PRAJNA',st:'S2',deadline:today(45),owner:'Dean SD office',updated:today(-6),aud:'admin',detail:'High priority · suggested attendees: 2 faculty · cost ₹15,000 each (sample)'},
+  {id:'f7',type:'Conference',title:'[Sample] Student paper track – applied data science conference',m:'PRAJNA',st:'S2',deadline:today(60),owner:'Dean SD office',updated:today(-4),aud:'students',detail:'Students can present Product work'},
+  {id:'f8',type:'Funding',title:'[Sample] Government student-startup seed scheme',m:'',st:'',deadline:today(55),owner:'Pro VC office – Funding cell',updated:today(-8),aud:'startup',detail:'For Products on the startup track'},
+  {id:'f9',type:'Funding',title:'[Sample] Always-open cloud compute credit scheme',m:'',st:'',deadline:'',owner:'Pro VC office – Funding cell',updated:today(-30),aud:'faculty',detail:'Faculty apply on behalf of Hubs'}];
+ const mous=[{partner:'[Sample] Industry Partner A (analytics)',studio:'S2',usable:'Anonymised retail sales data; mentor reviews each month',admin:'Validity 3 years; joint IP on co-developed models; renewal review due',status:'Active'},
+  {partner:'[Sample] Industry Partner B (semiconductors)',studio:'S2',usable:'Edge dev-boards on loan; lab visit once per semester',admin:'Validity 2 years; partner owns board IP; students own application code',status:'Active'}];
+ const proposals=[{id:'Q1',by:students[students.length-10].roll,title:'Hostel mess waste predictor',hub:5,source:'Real user: hostel mess committee',desc:'Predict daily meal counts to cut food waste.',status:'Pending'}];
+ const peer=[];
+ return{version:1,config,faculty,products,students,logs,reviews,peer,viva:{},gateMarks:{},feeds,mous,proposals,acadReq:[],tests:{},audit:[],issues:{}};
+}
+
+/* ---------------- Lookups and rules ---------------- */
+const prod=id=>S.products.find(p=>p.id===id);
+const stu=r=>S.students.find(s=>s.roll===r);
+const fac=id=>S.faculty.find(f=>f.id===id);
+const team=pid=>S.students.filter(s=>s.product===pid);
+const hubOf=p=>HUBS[p.hub];
+const studioOf=p=>STUDIOS.find(s=>s.id===HUBS[p.hub].studio);
+const missionOf=p=>MISSIONS.find(m=>m.id===studioOf(p).m);
+const mchip=m=>`<span class="mchip" style="background:var(--${m})">${m}</span>`;
+const inPilot=p=>S.config.pilotStudios.includes(studioOf(p).id);
+const activeProducts=()=>S.products.filter(p=>['Active','Forming','Pivot','Startup track'].includes(p.status));
+
+function composition(members){
+ const c={'CSE':0,'AI&DS':0,'ECE':0,'OTHER':0};members.forEach(m=>{const k=slotOf(m.dept);if(k in c)c[k]++});
+ const free={};Object.keys(SLOT_LIMIT).forEach(k=>free[k]=SLOT_LIMIT[k]-c[k]);
+ const over=Object.keys(c).filter(k=>c[k]>SLOT_LIMIT[k]);
+ return{c,free,ok:over.length===0&&members.length===6,full:members.length>=6,over,size:members.length};
+}
+function marks(roll,sem=S.config.sem){
+ const s=stu(roll);if(!s||!s.product)return null;
+ const tm=team(s.product);const revs=S.reviews.filter(r=>r.product===s.product&&r.sem===sem);
+ const myLogs=S.logs.filter(l=>l.roll===roll&&l.sem===sem);
+ const teamC=sum(S.logs.filter(l=>l.sem===sem&&l.product===s.product).map(l=>l.commits));
+ const myC=sum(myLogs.map(l=>l.commits));const share=teamC?myC/teamC:0;
+ const loggedReviewed=revs.filter(r=>myLogs.some(l=>l.week===r.week)).length;
+ const teamWeekly=revs.length?avg(revs.map(r=>sum(Object.values(r.scores))/40*100)):null;
+ const weekly=teamWeekly==null?null:teamWeekly*(revs.length?loggedReviewed/revs.length:0);
+ const contrib=S.logs.some(l=>l.product===s.product&&l.sem===sem)?Math.min(100,share*tm.length*100):null;
+ const pe=S.peer.filter(p=>p.to===roll&&p.sem===sem);const peer=pe.length?avg(pe.map(p=>p.score))/5*100:null;
+ const gate=S.gateMarks[sem+'|'+roll]??null,viva=S.viva[sem+'|'+roll]??null;
+ const w=S.config.weights;
+ const parts=[['Weekly reviews (attendance-adjusted)',weekly,w.weekly,'CIE'],['Individual contribution (repository)',contrib,w.contrib,'CIE'],['Peer evaluation',peer,w.peer,'CIE'],['Stage-gate demo',gate,w.gate,'SEE'],['Individual viva',viva,w.viva,'SEE']];
+ const got=parts.filter(p=>p[1]!=null);
+ return{parts,total:sum(got.map(p=>p[1]*p[2]/100)),max:sum(got.map(p=>p[2])),share,logs:myLogs.length,commits:myC};
+}
+function studentFlags(roll){
+ const s=stu(roll),f=[];if(!s||!s.product)return f;
+ const wk=S.config.week,m=marks(roll);const missed=Math.max(0,wk-m.logs);
+ if(missed>=2)f.push(`Missed ${missed} weekly logs`);
+ const n=team(s.product).length;if(wk>=2&&m.share<(1/n)*0.5)f.push(`Low contribution (${pct(m.share)} of team commits)`);
+ const pe=S.peer.filter(p=>p.to===roll&&p.sem===S.config.sem);if(pe.length&&avg(pe.map(p=>p.score))<2.5)f.push('Low peer rating');
+ if(avg(s.certs)<30)f.push('Certification progress low');
+ if(!s.ip)f.push('IP & data declaration not accepted');
+ return f;
+}
+function productFlags(p){
+ const f=[],t=team(p.id),c=composition(t),wk=S.config.week,sem=S.config.sem;
+ if(!p.guide)f.push('No KLU faculty guide');
+ if(t.length<6)f.push(`Team ${t.length}/6`);
+ if(c.over.length&&!p.exception)f.push('Composition rule broken');
+ if(wk>1&&!S.reviews.some(r=>r.product===p.id&&r.sem===sem&&r.week===wk-1))f.push(`Week ${wk-1} review missing`);
+ if(['Pending','Review required'].includes(p.ethics)&&(p.personalData||studioOf(p).ethics))f.push('Ethics clearance pending');
+ if(p.gpuUsed/p.gpuAlloc>.8||p.llmUsed/p.llmAlloc>.8)f.push('Compute > 80% used');
+ if(hubOf(p).lab&&!p.labAllotted)f.push('Needs hardware lab access');
+ if(wk>=4&&!p.headConfirmed&&t.length)f.push('Team Head not confirmed');
+ const lastA=Math.max(0,...p.meet.filter(x=>x.ring==='assigned'&&x.sem===sem).map(x=>x.week));
+ if(wk-lastA>S.config.rhythm.assigned)f.push('Industry mentor contact overdue');
+ return f;
+}
+function guideLoad(fid){return S.products.filter(p=>p.guide===fid&&p.status!=='Closed')}
+function matchScore(s,p){const st=studioOf(p);const need=[...BASE_SKILLS,...st.extra];const hit=s.skills.filter(k=>need.includes(k)).length;return Math.round(Math.min(100,hit/4*70+(s.cgpa-6)/4*30))}
+const flagHtml=f=>f.length?f.map(x=>`<span class="pill bad">${esc(x)}</span>`).join(''):'<span class="pill ok">No flags</span>';
+const bar=(v,mode='')=>`<div class="bar ${mode==='use'?(v>.8?'b':v>.6?'w':''):''}"><i style="width:${Math.min(100,v*100).toFixed(0)}%"></i></div>`;
+const vis=t=>`<div class="vis">Visible to: ${t}</div>`;
+
+/* ---------------- Shell ---------------- */
+function navFor(){if(U.role==='student'){const s=stu(U.who);return s&&s.product?NAV.student:NAV.studentNew}return NAV[U.role]}
+function identities(){
+ if(U.role==='student')return S.students.map(s=>[s.roll,`${s.name} · ${s.dept} · ${s.product||(s.tier?s.tier:'not joined')}`]);
+ if(U.role==='guide')return S.faculty.map(f=>[f.id,`${f.name} · ${f.dept}`]);
+ if(U.role==='hod')return [...new Set([...S.students.map(s=>s.dept)])].map(d=>[d,'HoD – '+d]);
+ return [[U.role,ROLES[U.role]+' (sample login)']];
+}
+function shell(){
+ $('roleSel').innerHTML=Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${k===U.role?' selected':''}>${v}</option>`).join('');
+ const ids=identities();if(!ids.some(i=>i[0]===U.who))U.who=ids[0][0];
+ $('whoSel').innerHTML=ids.map(([k,v])=>`<option value="${esc(k)}"${k===U.who?' selected':''}>${esc(v)}</option>`).join('');
+ const items=navFor();if(!items.some(i=>i[1]===U.page))U.page=items[0][1];
+ let last='',h='';items.forEach(([sec,k,l])=>{if(sec!==last){h+=`<div class="sec">${sec}</div>`;last=sec}h+=`<a data-p="${k}" class="${k===U.page?'on':''}">${l}</a>`});
+ $('nav').innerHTML=h;
+ const sm=S.config.sems[S.config.sem];$('weekTag').textContent=`${sm.name} · Week ${S.config.week} of ${S.config.weeksPerSem}`;
+ const t0=performance.now();
+ const fn=PAGES[U.page];$('main').innerHTML=fn?fn():'<p>Not available for this role.</p>';
+ U.lastRender=performance.now()-t0;
+}
+function go(p){U.page=p;shell();window.scrollTo(0,0)}
+function refresh(msg){save();shell();if(msg)toast(msg)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(a)go(a.dataset.p)});
+$('roleSel').onchange=e=>{U.role=e.target.value;U.who=null;U.page='';shell()};
+$('whoSel').onchange=e=>{U.who=e.target.value;U.page='';shell()};
+
+/* ---------------- Student pages ---------------- */
+const PAGES={};
+PAGES.home=()=>{
+ const s=stu(U.who),p=prod(s.product),st=studioOf(p),m=missionOf(p),hub=hubOf(p),t=team(p.id),sm=S.config.sems[S.config.sem];
+ const g=fac(p.guide);const rh=S.config.rhythm;
+ const lastOf=ring=>{const w=p.meet.filter(x=>x.ring===ring&&x.sem===S.config.sem).map(x=>x.week);return w.length?'last: week '+Math.max(...w):'none yet this semester'};
+ const mou=S.mous.filter(x=>x.studio===st.id&&x.status==='Active');
+ return `<h2>${esc(p.id)} ${esc(p.name)}</h2>
+ <p class="sub">${mchip(m.id)} &nbsp;${esc(st.id)} ${esc(st.name)} Studio › ${esc(hub.name)} Hub (${esc(hub.desc)}) · <span class="pill info">${esc(p.status)}</span></p>
+ <div class="grid g3">
+  <div class="card kpi"><div class="l">Current stage · ${esc(sm.name)}</div><div style="font-weight:600;margin-top:4px">${esc(sm.stage)}</div><div class="small muted">Week ${S.config.week} of ${S.config.weeksPerSem} · ${esc(sm.code)} · ${sm.credits} credits</div></div>
+  <div class="card kpi"><div class="l">My marks so far</div><div class="v">${r1(marks(s.roll).total)} / ${marks(s.roll).max}</div><div class="small muted">see My Assessment</div></div>
+  <div class="card kpi"><div class="l">My flags</div><div style="margin-top:6px">${flagHtml(studentFlags(s.roll))}</div></div>
+ </div>
+ <div class="card"><h3 style="margin-top:0">Problem</h3><p>${esc(p.desc)}</p><p class="small muted">Studio vision: ${esc(st.vision)} · What you gain: <b>${esc(st.gain)}</b></p>
+ ${hub.lab?`<p><span class="pill ${p.labAllotted?'ok':'warn'}">Hardware lab access ${p.labAllotted?'allotted':'requested – awaiting allotment'}</span></p>`:''}
+ ${p.personalData?`<p><span class="pill ${p.ethics==='Cleared'?'ok':'warn'}">Uses personal data · ethics: ${esc(p.ethics)}</span> User testing allowed only after clearance.</p>`:''}</div>
+ <div class="grid g2">
+ <div class="card"><h3 style="margin-top:0">My batch</h3><table><tr><th>Roll</th><th>Name</th><th>Dept</th><th>Role</th></tr>
+ ${t.map(x=>`<tr><td>${x.roll}</td><td>${esc(x.name)}</td><td>${x.dept}</td><td>${x.head?`Team Head <span class="pill ${p.headConfirmed?'ok':'warn'}">${p.headConfirmed?'confirmed':'provisional'}</span>`:'Member'}</td></tr>`).join('')}</table>
+ <p class="small muted">Rule: 2 CSE, 2 AI&DS, 1 ECE, 1 from EEE/ME/CE/BT. Team Head is provisional until the faculty guide confirms after week 4.</p></div>
+ <div class="card"><h3 style="margin-top:0">My mentors</h3>
+ <div class="ring" style="border-color:var(--pri)"><b>KLU Faculty Guide</b> · ${g?esc(g.name):'<span class="flag">not assigned</span>'} · every week · accountable for review and grading</div>
+ <div class="ring" style="border-color:var(--ok)"><b>Assigned industry mentor + 1 spare</b> · Hub mentor slot ${(p.hub%5)+1}${st.id==='S2'&&hub.name==='ChronoCast'?' (Fractal Analytics / o9 Solutions)':''} · every ${rh.assigned} weeks · ${lastOf('assigned')}</div>
+ <div class="ring" style="border-color:var(--warn)"><b>Venture Hub mentors (5)</b> · monthly product review · ${lastOf('hub')}</div>
+ <div class="ring" style="border-color:var(--RAKSHA)"><b>AI Studio mentors (10)</b>${st.id==='S2'?' · from Qualcomm and AMD':''} · design review each semester · ${lastOf('studio')}</div>
+ <div class="ring" style="border-color:var(--PRAJNA)"><b>Mission Board (10)</b> · direction and careers at the annual demo day${S.config.demoDay?' · '+esc(S.config.demoDay):''}</div>
+ <div class="ring"><b>Academic mentors</b> · ${m.acad} professors (IITs, IISc, IIITs, abroad) mapped to ${m.id} · <button class="sm sec" onclick="reqAcad()">Request a research consult</button></div>
+ <p class="small muted">Individual mentor names and contacts are shared by your guide.</p></div></div>
+ <div class="card"><h3 style="margin-top:0">Skill map</h3><table><tr><th>Skill / subject</th><th>Linked KLU course</th><th>I have it</th><th>Learning link</th></tr>
+ ${[...BASE_SKILLS,...st.extra].map(k=>`<tr><td>${esc(k)}</td><td>${esc(SKILL_COURSE[k]||'Professional elective (to map)')}</td><td>${s.skills.includes(k)?'<span class="pill ok">Yes</span>':'<span class="pill warn">To learn</span>'}</td><td><a href="#" onclick="return false">KLU LMS module</a></td></tr>`).join('')}</table>
+ <h3>Mandatory global certifications (condition for degree)</h3>
+ ${S.config.certs.map((c,i)=>`<div class="row" style="margin:4px 0"><span style="width:380px">${esc(c)}</span>${bar(s.certs[i]/100,'')}<span class="small">${s.certs[i]}%</span></div>`).join('')}
+ <p class="small muted">NSQF link: ${esc(m.ssc)} Sector Skill Council job-role standards. ${esc(m.sscUse)}</p></div>
+ ${mou.length?`<div class="card"><h3 style="margin-top:0">Partner resources you can use</h3><ul>${mou.map(x=>`<li><b>${esc(x.partner)}</b>: ${esc(x.usable)}</li>`).join('')}</ul></div>`:''}
+ ${vis('the student and their team (mentor contacts and admin terms are hidden)')}`;
+};
+window.reqAcad=()=>{const s=stu(U.who);S.acadReq.push({roll:s.roll,product:s.product,when:today()});audit('Requested academic-mentor consult');refresh('Request sent to Dean SD office')};
+
+PAGES.log=()=>{
+ const s=stu(U.who),wk=S.config.week,sem=S.config.sem;const mine=S.logs.filter(l=>l.roll===s.roll&&l.sem===sem).sort((a,b)=>b.week-a.week);
+ const done=mine.some(l=>l.week===wk);
+ return `<h2>Weekly Log</h2><p class="sub">One entry per week. Your guide reviews the team each week; missing logs reduce your weekly-review marks.</p>
+ <div class="card">${done?`<p><span class="pill ok">Week ${wk} submitted</span></p>`:`<h3 style="margin-top:0">Week ${wk}</h3>
+ <div class="grid g3"><div><label>Hours worked</label><input id="lh" type="number" min="0" max="40" value="6"></div><div><label>Commits pushed</label><input id="lc" type="number" min="0" value="5"></div><div><label>Repository</label><input disabled value="${esc(prod(s.product).repo)}"></div></div>
+ <label>What I did this week</label><textarea id="lt"></textarea><label>Blockers</label><input id="lb" style="width:100%">
+ <p><button onclick="submitLog()">Submit week ${wk}</button></p>`}</div>
+ <div class="card"><h3 style="margin-top:0">My past logs</h3><table><tr><th>Week</th><th>Hours</th><th>Commits</th><th>Work</th><th>Blockers</th></tr>
+ ${mine.map(l=>`<tr><td>${l.week}</td><td>${l.hours}</td><td>${l.commits}</td><td>${esc(l.text)}</td><td>${esc(l.blockers)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">None yet</td></tr>'}</table></div>${vis('the student, their faculty guide, HoD (summary)')}`;
+};
+window.submitLog=()=>{const s=stu(U.who),t=$('lt').value.trim();if(t.length<10)return toast('Describe the work (at least 10 characters).');
+ S.logs.push({roll:s.roll,product:s.product,sem:S.config.sem,week:S.config.week,hours:+$('lh').value||0,commits:+$('lc').value||0,text:t,blockers:$('lb').value.trim()});audit('Submitted weekly log');refresh('Log submitted')};
+
+PAGES.marks=()=>{
+ const s=stu(U.who),m=marks(s.roll),cf=S.config,sm=cf.sems[cf.sem],t=team(s.product).filter(x=>x.roll!==s.roll);
+ const given=S.peer.filter(p=>p.from===s.roll&&p.sem===cf.sem);
+ return `<h2>My Assessment</h2><p class="sub">${esc(sm.name)} · ${esc(sm.code)} · L-T-P-S ${esc(sm.ltps)} · ${sm.credits} credits · scheme ${cf.schemeApproved?'<span class="pill ok">approved</span>':'<span class="pill warn">proposed – awaiting Dean Academics</span>'} ${cf.locked[cf.sem]?'<span class="pill info">marks locked</span>':''}</p>
+ <div class="card"><table><tr><th>Component</th><th>Type</th><th>Weight</th><th>My score</th><th>Contributes</th></tr>
+ ${m.parts.map(p=>`<tr><td>${p[0]}</td><td>${p[3]}</td><td>${p[2]}</td><td>${p[1]==null?'<span class="muted">pending</span>':r1(p[1])+'%'}</td><td>${p[1]==null?'—':r1(p[1]*p[2]/100)}</td></tr>`).join('')}
+ <tr><th colspan="4">Total so far (out of components graded)</th><th>${r1(m.total)} / ${m.max}</th></tr></table>
+ <p class="small muted">My share of team commits: ${pct(m.share)} · weeks logged: ${m.logs} of ${cf.week}. Each student is graded individually, not only on the team's result.</p>
+ <div>${flagHtml(studentFlags(s.roll))}</div></div>
+ <div class="card"><h3 style="margin-top:0">Peer evaluation (confidential)</h3><p class="small muted">Rate each teammate's contribution, 1 (very low) to 5 (excellent). Opens in weeks 8 and 16; open now for pilot testing.</p>
+ ${given.length?`<span class="pill ok">Submitted for this semester</span>`:`<table>${t.map(x=>`<tr><td>${esc(x.name)} (${x.dept})</td><td><select id="pe_${x.roll}">${[5,4,3,2,1].map(v=>`<option>${v}</option>`).join('')}</select></td></tr>`).join('')}</table><p><button onclick="submitPeer()">Submit peer evaluation</button></p>`}</div>
+ ${vis('the student (own marks only); guide and Dean Academics see the full register')}`;
+};
+window.submitPeer=()=>{const s=stu(U.who);team(s.product).filter(x=>x.roll!==s.roll).forEach(x=>S.peer.push({from:s.roll,to:x.roll,sem:S.config.sem,score:+$('pe_'+x.roll).value}));audit('Submitted peer evaluation');refresh('Peer evaluation recorded')};
+
+PAGES.opps=()=>{
+ const s=stu(U.who),p=s.product?prod(s.product):null,st=p?studioOf(p):null;
+ const rel=S.feeds.filter(f=>{if(f.aud==='admin'||f.aud==='faculty')return false;if(f.aud==='startup')return p&&p.status==='Startup track';if(!p)return true;return !f.st||f.st===st.id||(!f.st&&!f.m)||f.m===st.m});
+ const intern=S.feeds.filter(f=>f.type==='Internship');
+ return `<h2>Opportunities</h2><p class="sub">${p?`Filtered to your Product (${esc(st.name)} Studio, ${esc(st.m)}).`:'All open student opportunities.'} Funding calls appear here when your Product enters the startup track.</p>
+ <div class="grid g2">${rel.map(f=>`<div class="card"><span class="pill info">${f.type}</span> <b>${esc(f.title)}</b><div class="small">${esc(f.detail)}</div><div class="small muted">Deadline: ${f.deadline||'always open'} ${f.deadline?`(${-daysAgo(f.deadline)} days)`:''} · Source: ${esc(f.owner)}</div></div>`).join('')||'<p class="muted">Nothing open right now.</p>'}</div>
+ ${vis('students see only items relevant to their Product; conference costs, faculty-only funding and SSC contacts are hidden')}`;
+};
+
+PAGES.portfolio=()=>{
+ const s=stu(U.who),p=prod(s.product),st=studioOf(p),m=marks(s.roll);
+ return `<h2>Portfolio · ${esc(s.name)}</h2><p class="sub">Auto-built from the ERP record. Print or save as PDF for internship and placement applications.</p>
+ <div class="card"><div class="grid g4">
+  <div class="kpi"><div class="l">Product</div><div style="font-weight:600">${esc(p.id)} ${esc(p.name)}</div></div>
+  <div class="kpi"><div class="l">Role</div><div style="font-weight:600">${s.head?'Team Head':'Member'}</div></div>
+  <div class="kpi"><div class="l">Weeks logged / commits</div><div style="font-weight:600">${m.logs} / ${m.commits}</div></div>
+  <div class="kpi"><div class="l">Status</div><div style="font-weight:600">${esc(p.status)}${p.deployed?' · deployed':''}</div></div></div>
+ <p class="small">Studio: ${esc(st.name)} · Skills: ${s.skills.map(esc).join(', ')} · Repository: ${esc(p.repo)}${s.internship?` · Internship: ${esc(s.internship)}`:''}</p></div>
+ <div class="card"><h3 style="margin-top:0">Benefit by semester</h3><table><tr><th></th>${BENEFIT.map(b=>`<th>${b.sem}${b.sem===S.config.sems[S.config.sem].name?' <span class="pill info">now</span>':''}</th>`).join('')}</tr>
+ ${['Academics','Innovation','Research','Placements','Live'].map(k=>`<tr><td><b>${k==='Live'?'Live components':k}</b></td>${BENEFIT.map(b=>`<td>${esc(b[k])}</td>`).join('')}</tr>`).join('')}</table>
+ <p class="small muted">After Y3 Sem 2 the Product continues into: <b>${esc(p.y4||'Year-4 route to be set by Dean Academics')}</b>.</p></div>
+ <p class="noprint"><button onclick="window.print()">Print / save as PDF</button></p>${vis('the student; shared with recruiters only when the student downloads it')}`;
+};
+
+PAGES.propose=()=>{
+ const s=stu(U.who);const mine=S.proposals.filter(q=>q.by===s.roll);
+ return `<h2>Propose a Problem</h2><p class="sub">Bring a problem from a real user, an MoU partner or industry. Approved problems become a Product slot or a Hub Project.</p>
+ <div class="card"><label>Title</label><input id="qt" style="width:100%"><label>Hub</label><select id="qh">${HUBS.map((h,i)=>`<option value="${i}">${esc(h.name)} – ${esc(STUDIOS.find(x=>x.id===h.studio).name)}</option>`).join('')}</select>
+ <label>Who has this problem? (real user / partner)</label><input id="qs" style="width:100%"><label>Problem statement</label><textarea id="qd"></textarea><p><button onclick="submitProp()">Submit proposal</button></p></div>
+ <div class="card"><h3 style="margin-top:0">My proposals</h3><table><tr><th>Title</th><th>Hub</th><th>Status</th></tr>${mine.map(q=>`<tr><td>${esc(q.title)}</td><td>${esc(HUBS[q.hub].name)}</td><td>${esc(q.status)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">None</td></tr>'}</table></div>${vis('the student; Dean SD approves')}`;
+};
+window.submitProp=()=>{const t=$('qt').value.trim(),src=$('qs').value.trim(),d=$('qd').value.trim();if(!t||!src||d.length<15)return toast('Fill title, user source and a problem statement.');
+ S.proposals.push({id:'Q'+(S.proposals.length+1),by:U.who,title:t,hub:+$('qh').value,source:src,desc:d,status:'Pending'});audit('Proposed problem: '+t);refresh('Proposal sent to Dean SD')};
+
+PAGES.policy=()=>{
+ const s=stu(U.who),p=s.product?prod(s.product):null;
+ return `<h2>IP & Data Declaration</h2><p class="sub">Policy status: <span class="pill ${S.config.ipStatus.startsWith('Approved')?'ok':'warn'}">${esc(S.config.ipStatus)}</span></p>
+ <div class="card"><pre style="white-space:pre-wrap;font:inherit">${esc(S.config.ipText)}</pre>
+ ${s.ip?'<span class="pill ok">Accepted</span>':`<label><input type="checkbox" id="ipok"> I have read and accept the IP and data terms for my Product.</label><p><button onclick="acceptIP()">Accept</button></p>`}</div>
+ ${p?`<div class="card">My Product uses personal data: <b>${p.personalData?'Yes':'No'}</b> · Ethics review: <b>${esc(p.ethics)}</b></div>`:''}${vis('students; Pro VC maintains the policy')}`;
+};
+window.acceptIP=()=>{if(!$('ipok').checked)return toast('Tick the box first.');stu(U.who).ip=true;audit('Accepted IP declaration');refresh('Accepted')};
+
+PAGES.register=()=>{
+ const s=stu(U.who);
+ if(s.tier==='Hub Project')return `<h2>Hub Project</h2><div class="card">You are registered for a one-semester Hub Project in <b>${esc(HUBS[s.hubProject].name)}</b>. Your Hub mentors will contact you. You can also join a full Product if a slot for your department opens.</div>`;
+ const eng=!NONENG.includes(s.dept);
+ const open=S.products.filter(p=>inPilot(p)&&p.status!=='Closed').map(p=>({p,t:team(p.id)})).filter(({p,t})=>t.length<6&&composition(t).free[slotOf(s.dept)]>0).map(o=>({...o,sc:matchScore(s,o.p)})).sort((a,b)=>b.sc-a.sc).slice(0,25);
+ return `<h2>Join a Product</h2><p class="sub">${esc(s.name)} · ${esc(s.dept)} · CGPA ${s.cgpa}. One Product per student, checked by roll number. Pilot Studios open now: ${S.config.pilotStudios.map(id=>esc(STUDIOS.find(x=>x.id===id).name)).join(', ')}.</p>
+ ${eng?`<div class="card"><h3 style="margin-top:0">Products with a free ${esc(slotOf(s.dept)==='OTHER'?'EEE/ME/CE/BT':s.dept)} slot, best fit first</h3>
+ <table><tr><th>Product</th><th>Hub</th><th>Team</th><th>Fit</th><th></th></tr>${open.map(({p,t,sc})=>`<tr><td>${p.id} ${esc(p.name)}${hubOf(p).lab?' <span class="pill warn">lab</span>':''}</td><td>${esc(hubOf(p).name)}</td><td>${t.length}/6</td><td>${bar(sc/100)} ${sc}</td><td><button class="sm" onclick="joinP('${p.id}')">Join</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">No free slot for your department in pilot Studios.</td></tr>'}</table>
+ <p class="small muted">Fit = match between your skills and the Studio skill map, plus CGPA. The first member becomes provisional Team Head; the guide confirms the Head after week 4.</p></div>`:`<div class="note">Product batches take engineering branches only. Students of ${esc(s.dept)} can join a one-semester Hub Project.</div>`}
+ <div class="card"><h3 style="margin-top:0">Or: one-semester Hub Project (lighter tier, open to all programmes)</h3><select id="hp">${HUBS.map((h,i)=>`<option value="${i}">${esc(h.name)} – ${esc(h.desc)}</option>`).join('')}</select> <button onclick="joinHub()">Register</button></div>${vis('unregistered students')}`;
+};
+window.joinP=pid=>{const s=stu(U.who),p=prod(pid),t=team(pid);
+ if(s.product)return toast('You already belong to a Product.');
+ if(composition([...t,s]).over.length)return toast('No free slot for your department in this batch.');
+ s.product=pid;s.tier='Product';if(!t.length){s.head=true;p.status='Forming'}if(t.length+1===6)p.status='Active';
+ audit(`Joined ${pid}`);U.page='home';refresh('Joined '+pid)};
+window.joinHub=()=>{const s=stu(U.who);s.tier='Hub Project';s.hubProject=+$('hp').value;audit('Registered Hub Project');refresh('Registered for Hub Project')};
+
+PAGES.catalog=()=>{
+ const admin=ADMIN.includes(U.role)||U.role==='principal';
+ return `<h2>Studios Catalogue</h2><p class="sub">5 Missions → 10 AI Studios → 50 Venture Hubs → 500 Products.${admin?' 59 national missions are mapped across the model on the source dashboard.':''}</p>
+ ${MISSIONS.map(m=>`<div class="card"><h3 style="margin-top:0">${mchip(m.id)} ${esc(m.vision)}</h3><p class="small">${esc(m.mission)}</p>
+ ${admin?`<p class="small muted">Suggested Sector Skill Councils: ${esc(m.ssc)} · Academic mentors: ${m.acad}</p>`:''}
+ ${STUDIOS.filter(s=>s.m===m.id).map(s=>{const ps=S.products.filter(p=>studioOf(p).id===s.id);const filled=ps.filter(p=>team(p.id).length).length;
+ return `<details><summary>${s.id} ${esc(s.name)} ${S.config.pilotStudios.includes(s.id)?'<span class="pill ok">pilot open</span>':''} <span class="small muted">· ${filled}/50 Products with teams</span></summary>
+ <p class="small">${esc(s.mission)} <b>Student gain:</b> ${esc(s.gain)}${s.ethics?' <span class="pill warn">ethics review required</span>':''}</p>
+ <table><tr><th>Hub</th><th>Builds</th><th>Products</th></tr>${s.hubs.map(([n,d])=>{const hi=HUBS.findIndex(h=>h.name===n);const hp=S.products.filter(p=>p.hub===hi);return `<tr><td><b>${esc(n)}</b>${LAB_HUBS.includes(n)?' <span class="pill warn">hardware</span>':''}</td><td>${esc(d)}</td><td class="small">${hp.map(p=>`${p.id}${p.named?' '+esc(p.name):''}${team(p.id).length?' ●':''}`).join(', ')}</td></tr>`}).join('')}</table></details>`}).join('')}</div>`).join('')}
+ ${vis('everyone; SSC pairing and mentor counts shown to administrators only')}`;
+};
+
+/* ---------------- Faculty guide pages ---------------- */
+PAGES.gproducts=()=>{
+ const mine=guideLoad(U.who);
+ return `<h2>My Products</h2><p class="sub">${esc(fac(U.who).name)} · ${mine.length} Products${mine.length>4?' <span class="pill bad">over the 4-Product limit</span>':''}</p>
+ ${mine.map(p=>{const t=team(p.id),c=composition(t);return `<div class="card"><div class="row"><b>${p.id} ${esc(p.name)}</b><span class="pill info">${esc(p.status)}</span><span class="small muted">${esc(hubOf(p).name)} Hub</span></div>
+ <div style="margin:6px 0">${flagHtml(productFlags(p))}</div>
+ ${t.length?`<table><tr><th>Student</th><th>Dept</th><th>Logs</th><th>Commit share</th><th>Flags</th></tr>${t.map(x=>{const m=marks(x.roll);return `<tr><td>${esc(x.name)}${x.head?' (Head)':''}</td><td>${x.dept}</td><td>${m.logs}/${S.config.week}</td><td>${pct(m.share)}</td><td>${flagHtml(studentFlags(x.roll).filter(f=>!f.startsWith('Cert')))}</td></tr>`}).join('')}</table>
+ <div class="row" style="margin-top:8px">Composition: ${Object.entries(c.c).map(([k,v])=>`${k==='OTHER'?'EEE/ME/CE/BT':k} ${v}/${SLOT_LIMIT[k]}`).join(' · ')}
+ ${p.headConfirmed?'<span class="pill ok">Head confirmed</span>':`<select id="hd_${p.id}">${t.map(x=>`<option value="${x.roll}"${x.head?' selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="sm" onclick="confirmHead('${p.id}')">Confirm Team Head</button>`}</div>`:'<p class="muted">No team yet.</p>'}</div>`}).join('')||'<p class="muted">No Products assigned.</p>'}${vis('the faculty guide for their own Products')}`;
+};
+window.confirmHead=pid=>{const r=$('hd_'+pid).value;team(pid).forEach(x=>x.head=x.roll===r);prod(pid).headConfirmed=true;audit(`Confirmed Team Head ${r} for ${pid}`);refresh('Team Head confirmed')};
+
+PAGES.greview=()=>{
+ const mine=guideLoad(U.who).filter(p=>team(p.id).length);const pid=U.sel.rp&&mine.some(p=>p.id===U.sel.rp)?U.sel.rp:(mine[0]||{}).id;
+ if(!pid)return '<h2>Weekly Review</h2><p class="muted">No active teams.</p>';
+ const sem=S.config.sem,done=S.reviews.filter(r=>r.product===pid&&r.sem===sem).map(r=>r.week);
+ const wk=U.sel.rw||Math.max(1,...[...Array(S.config.week).keys()].map(i=>i+1).filter(w=>!done.includes(w)),1);
+ const ex=S.reviews.find(r=>r.product===pid&&r.sem===sem&&r.week===wk);
+ const t=team(pid);
+ return `<h2>Weekly Review</h2><p class="sub">Score the team each week on the rubric (0–10 each). Members who did not log that week do not earn that week's review marks.</p>
+ <div class="card"><div class="row"><label style="margin:0">Product</label><select onchange="U.sel.rp=this.value;U.sel.rw=0;shell()">${mine.map(p=>`<option value="${p.id}"${p.id===pid?' selected':''}>${p.id} ${esc(p.name)}</option>`).join('')}</select>
+ <label style="margin:0">Week</label><select onchange="U.sel.rw=+this.value;shell()">${Array.from({length:S.config.week},(_,i)=>i+1).map(w=>`<option${w===wk?' selected':''}>${w}</option>`).join('')}</select>
+ <span class="small muted">Reviewed weeks: ${done.sort((a,b)=>a-b).join(', ')||'none'}</span></div>
+ <h3>Team logs for week ${wk}</h3><table><tr><th>Student</th><th>Hours</th><th>Commits</th><th>Work</th></tr>${t.map(x=>{const l=S.logs.find(l=>l.roll===x.roll&&l.sem===sem&&l.week===wk);return `<tr><td>${esc(x.name)}</td>${l?`<td>${l.hours}</td><td>${l.commits}</td><td>${esc(l.text)}${l.blockers?` <span class="pill warn">${esc(l.blockers)}</span>`:''}</td>`:'<td colspan="3"><span class="pill bad">No log</span></td>'}</tr>`}).join('')}</table>
+ <h3>Rubric</h3><div class="grid g4">${['progress','quality','teamwork','learning'].map(k=>`<div><label>${k[0].toUpperCase()+k.slice(1)}</label><input id="rv_${k}" type="number" min="0" max="10" value="${ex?ex.scores[k]:7}"></div>`).join('')}</div>
+ <label>Comment to team</label><textarea id="rv_c">${ex?esc(ex.comment):''}</textarea>
+ <p><button onclick="saveReview('${pid}',${wk})" ${S.config.locked[sem]?'disabled':''}>${ex?'Update':'Save'} review</button></p></div>${vis('the faculty guide; the team sees its scores in My Assessment')}`;
+};
+window.saveReview=(pid,wk)=>{const sc={};for(const k of ['progress','quality','teamwork','learning']){const v=+$('rv_'+k).value;if(!(v>=0&&v<=10))return toast('Scores must be 0–10.');sc[k]=v}
+ const sem=S.config.sem;S.reviews=S.reviews.filter(r=>!(r.product===pid&&r.sem===sem&&r.week===wk));S.reviews.push({product:pid,sem,week:wk,by:U.who,scores:sc,comment:$('rv_c').value});U.sel.rw=0;audit(`Reviewed ${pid} week ${wk}`);refresh('Review saved')};
+
+PAGES.gindiv=()=>{
+ const mine=guideLoad(U.who).filter(p=>team(p.id).length);const sem=S.config.sem;
+ return `<h2>Individual Assessment</h2><p class="sub">Contribution from the repository, peer ratings, and your stage-gate demo and viva marks (0–100). Enter gate and viva marks in weeks 14–16; open now for pilot testing.</p>
+ ${mine.map(p=>`<div class="card"><b>${p.id} ${esc(p.name)}</b><table><tr><th>Student</th><th>Commit share</th><th>Peer avg</th><th>Flags</th><th>Gate demo</th><th>Viva</th></tr>
+ ${team(p.id).map(x=>{const m=marks(x.roll);const pe=S.peer.filter(q=>q.to===x.roll&&q.sem===sem);return `<tr><td>${esc(x.name)}</td><td>${pct(m.share)}</td><td>${pe.length?r1(avg(pe.map(q=>q.score)))+' /5':'—'}</td><td>${flagHtml(studentFlags(x.roll).filter(f=>!f.startsWith('Cert')&&!f.startsWith('IP')))}</td>
+ <td><input type="number" min="0" max="100" style="width:70px" id="g_${x.roll}" value="${S.gateMarks[sem+'|'+x.roll]??''}"></td><td><input type="number" min="0" max="100" style="width:70px" id="v_${x.roll}" value="${S.viva[sem+'|'+x.roll]??''}"></td></tr>`}).join('')}</table>
+ <p><button class="sm" onclick="saveIndiv('${p.id}')" ${S.config.locked[sem]?'disabled':''}>Save marks</button></p></div>`).join('')||'<p class="muted">No teams.</p>'}${vis('faculty guide; Dean Academics')}`;
+};
+window.saveIndiv=pid=>{const sem=S.config.sem;for(const x of team(pid)){for(const[k,store]of[['g_',S.gateMarks],['v_',S.viva]]){const v=$(k+x.roll).value;if(v==='')continue;if(!(+v>=0&&+v<=100))return toast('Marks must be 0–100.');store[sem+'|'+x.roll]=+v}}audit('Entered gate/viva marks for '+pid);refresh('Marks saved')};
+
+PAGES.gmeet=()=>{
+ const mine=guideLoad(U.who).filter(p=>team(p.id).length),sem=S.config.sem,rh=S.config.rhythm;
+ const rings=[['assigned','Assigned industry mentor',rh.assigned],['hub','Venture Hub mentors',rh.hub],['studio','AI Studio mentors',rh.studio],['mission','Mission Board',rh.mission]];
+ return `<h2>Mentor Meetings</h2><p class="sub">Record each industry-mentor contact so the four-ring rhythm can be tracked. Target: assigned mentor every ${rh.assigned} weeks, Hub monthly, Studio each semester, Mission Board yearly.</p>
+ <div class="card"><table><tr><th>Product</th>${rings.map(r=>`<th>${r[1]}</th>`).join('')}</tr>
+ ${mine.map(p=>`<tr><td>${p.id} ${esc(p.name)}</td>${rings.map(([k,,every])=>{const w=p.meet.filter(x=>x.ring===k&&x.sem===sem).map(x=>x.week);const last=w.length?Math.max(...w):0;const due=every<=S.config.weeksPerSem&&S.config.week-last>every;return `<td>${w.length?'wk '+w.join(', '):'—'} ${due?'<span class="pill bad">due</span>':''}</td>`}).join('')}</tr>`).join('')}</table>
+ <h3>Log a meeting</h3><div class="row"><select id="mp">${mine.map(p=>`<option>${p.id}</option>`).join('')}</select><select id="mr">${rings.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join('')}</select><input id="mn" placeholder="Notes" style="flex:1"><button onclick="logMeet()">Log for week ${S.config.week}</button></div></div>${vis('faculty guide; Dean SD sees rhythm compliance')}`;
+};
+window.logMeet=()=>{const p=prod($('mp').value);if(!p)return;p.meet.push({ring:$('mr').value,sem:S.config.sem,week:S.config.week,note:$('mn').value});audit('Logged mentor meeting '+p.id);refresh('Meeting logged')};
+
+PAGES.ggate=()=>{
+ const mine=guideLoad(U.who).filter(p=>team(p.id).length),sem=S.config.sem;
+ return `<h2>Stage-Gate Recommendation</h2><p class="sub">At the end of ${esc(S.config.sems[sem].name)} recommend what happens next. Dean SD takes the final decision.</p>
+ <div class="card"><table><tr><th>Product</th><th>Flags</th><th>Recommendation</th><th>Note</th><th>Dean SD decision</th></tr>
+ ${mine.map(p=>{const g=p.gate[sem]||{};return `<tr><td>${p.id} ${esc(p.name)}</td><td>${flagHtml(productFlags(p))}</td><td><select id="gr_${p.id}">${['','Continue','Pivot','Close','Startup track'].map(o=>`<option${g.rec===o?' selected':''}>${o}</option>`).join('')}</select></td><td><input id="gn_${p.id}" value="${esc(g.note||'')}"></td><td>${esc(g.dec||'—')}</td></tr>`}).join('')}</table>
+ <p><button onclick="saveRec()">Save recommendations</button></p></div>${vis('faculty guide; Dean SD')}`;
+};
+window.saveRec=()=>{const sem=S.config.sem;guideLoad(U.who).forEach(p=>{const e=$('gr_'+p.id);if(!e)return;p.gate[sem]={...(p.gate[sem]||{}),rec:e.value,note:$('gn_'+p.id).value}});audit('Saved stage-gate recommendations');refresh('Saved')};
+
+/* ---------------- HoD / Principal ---------------- */
+function deptRows(d){return S.students.filter(s=>s.dept===d)}
+PAGES.hod=()=>{
+ const d=U.who,ss=deptRows(d),inP=ss.filter(s=>s.product),risk=inP.filter(s=>studentFlags(s.roll).some(f=>!f.startsWith('Cert')&&!f.startsWith('IP')));
+ const gs=S.faculty.filter(f=>f.dept===d);
+ return `<h2>Department Dashboard · ${esc(d)}</h2><p class="sub">Pilot cohort ${esc(S.students[0].cohort)} · sample data</p>
+ <div class="grid g4"><div class="card kpi"><div class="v">${ss.length}</div><div class="l">Students in sample cohort</div></div><div class="card kpi"><div class="v">${inP.length}</div><div class="l">In a Product batch</div></div>
+ <div class="card kpi"><div class="v">${ss.filter(s=>s.tier==='Hub Project').length}</div><div class="l">In a Hub Project</div></div><div class="card kpi"><div class="v" style="color:var(--bad)">${risk.length}</div><div class="l">At risk</div></div></div>
+ <div class="card"><h3 style="margin-top:0">Students</h3><table><tr><th>Roll</th><th>Name</th><th>Product</th><th>Logs</th><th>Marks so far</th><th>Flags</th></tr>
+ ${ss.map(s=>{const m=marks(s.roll);return `<tr><td>${s.roll}</td><td>${esc(s.name)}</td><td>${s.product||esc(s.tier||'—')}</td><td>${m?m.logs+'/'+S.config.week:'—'}</td><td>${m?r1(m.total)+' / '+m.max:'—'}</td><td>${s.product?flagHtml(studentFlags(s.roll)):''}</td></tr>`}).join('')}</table></div>
+ <div class="card"><h3 style="margin-top:0">Faculty guides from ${esc(d)}</h3><table><tr><th>Guide</th><th>Products</th><th>Load</th></tr>${gs.map(f=>{const l=guideLoad(f.id);return `<tr><td>${esc(f.name)}</td><td>${l.map(p=>p.id).join(', ')||'—'}</td><td>${l.length} ${l.length>4?'<span class="pill bad">over limit</span>':''}</td></tr>`}).join('')||'<tr><td colspan="3" class="muted">None</td></tr>'}</table></div>${vis('HoD for their department')}`;
+};
+PAGES.principal=()=>{
+ const depts=[...new Set(S.students.map(s=>s.dept))];const act=activeProducts();const sem=S.config.sem,wk=S.config.week;
+ const due=act.filter(p=>p.guide&&team(p.id).length).length*Math.max(0,wk-1);const got=S.reviews.filter(r=>r.sem===sem&&r.week<wk).length;
+ return `<h2>College Dashboard</h2><p class="sub">${act.length} active Products · ${esc(S.config.sems[sem].name)}, week ${wk}</p>
+ <div class="grid g3"><div class="card kpi"><div class="v">${due?pct(got/due):'—'}</div><div class="l">Weekly review compliance (guides)</div></div>
+ <div class="card kpi"><div class="v">${pct(S.logs.filter(l=>l.sem===sem).length/Math.max(1,S.students.filter(s=>s.product).length*wk))}</div><div class="l">Student log submission</div></div>
+ <div class="card kpi"><div class="v">${act.filter(p=>productFlags(p).length).length}</div><div class="l">Products with flags</div></div></div>
+ <div class="card"><table><tr><th>Dept</th><th>Students</th><th>In Products</th><th>Hub Projects</th><th>At risk</th><th>Avg marks so far</th></tr>
+ ${depts.map(d=>{const ss=deptRows(d),ip=ss.filter(s=>s.product);const ms=ip.map(s=>marks(s.roll));return `<tr><td>${d}</td><td>${ss.length}</td><td>${ip.length}</td><td>${ss.filter(s=>s.tier==='Hub Project').length}</td><td>${ip.filter(s=>studentFlags(s.roll).some(f=>!f.startsWith('Cert')&&!f.startsWith('IP'))).length}</td><td>${ms.length?r1(avg(ms.map(m=>m.max?m.total/m.max*100:0)))+'%':'—'}</td></tr>`}).join('')}</table></div>
+ <div class="card"><h3 style="margin-top:0">Products needing attention</h3><table><tr><th>Product</th><th>Guide</th><th>Flags</th></tr>${act.filter(p=>productFlags(p).length).map(p=>`<tr><td>${p.id} ${esc(p.name)}</td><td>${p.guide?esc(fac(p.guide).name):'—'}</td><td>${flagHtml(productFlags(p))}</td></tr>`).join('')}</table></div>${vis('Principal')}`;
+};
+
+/* ---------------- Dean Skill Development ---------------- */
+PAGES.sdteams=()=>{
+ const pil=S.products.filter(p=>inPilot(p));const withT=pil.filter(p=>team(p.id).length);const free=S.students.filter(s=>!s.product&&!s.tier);
+ return `<h2>Teams & Registration</h2><p class="sub">Pilot scope: ${pil.length} Product slots · ${withT.length} with teams · ${free.length} students not yet registered · ${S.students.filter(s=>s.tier==='Hub Project').length} in Hub Projects</p>
+ <div class="card"><table><tr><th>Product</th><th>Team</th><th>Composition</th><th>Faculty guide</th><th>Lab</th><th>Flags</th></tr>
+ ${withT.map(p=>{const c=composition(team(p.id));return `<tr><td>${p.id} ${esc(p.name)}</td><td>${c.size}/6</td><td>${c.over.length?(p.exception?'<span class="pill warn">exception approved</span>':`<span class="pill bad">over: ${c.over.join(', ')}</span> <button class="sm" onclick="approveEx('${p.id}')">Approve exception</button>`):'<span class="pill ok">OK</span>'}</td>
+ <td><select onchange="setGuide('${p.id}',this.value)"><option value="">— assign —</option>${S.faculty.map(f=>`<option value="${f.id}"${f.id===p.guide?' selected':''}>${esc(f.name)} (${guideLoad(f.id).length})</option>`).join('')}</select></td>
+ <td>${hubOf(p).lab?(p.labAllotted?'<span class="pill ok">allotted</span>':`<button class="sm" onclick="allotLab('${p.id}')">Allot lab</button>`):'—'}</td><td>${flagHtml(productFlags(p))}</td></tr>`}).join('')}</table></div>
+ <div class="card"><h3 style="margin-top:0">Academic-mentor consult requests</h3>${S.acadReq.length?`<table><tr><th>Student</th><th>Product</th><th>Date</th></tr>${S.acadReq.map(r=>`<tr><td>${r.roll}</td><td>${r.product}</td><td>${r.when}</td></tr>`).join('')}</table>`:'<p class="muted">None</p>'}</div>${vis('Dean SD')}`;
+};
+window.setGuide=(pid,f)=>{prod(pid).guide=f||null;audit(`Assigned guide ${f} to ${pid}`);refresh('Guide updated')};
+window.approveEx=pid=>{prod(pid).exception=true;audit('Approved composition exception '+pid);refresh('Exception approved')};
+window.allotLab=pid=>{prod(pid).labAllotted=true;audit('Allotted lab to '+pid);refresh('Lab allotted')};
+
+PAGES.sdcatalog=()=>`<h2>Catalogue & Pilot Scope</h2><p class="sub">Open Studios for registration and edit Product slots. The report recommends a pilot of 50–100 Products in 1–2 Studios before scaling to 500.</p>
+ <div class="card"><h3 style="margin-top:0">Studios open for registration</h3>${STUDIOS.map(s=>`<label style="display:inline-block;margin-right:14px;color:var(--ink)"><input type="checkbox" ${S.config.pilotStudios.includes(s.id)?'checked':''} onchange="togglePilot('${s.id}',this.checked)"> ${s.id} ${esc(s.name)}</label>`).join('')}
+ <p class="small muted">Open: ${S.config.pilotStudios.length*50} Product slots = up to ${S.config.pilotStudios.length*300} students.</p></div>
+ <div class="card"><h3 style="margin-top:0">Edit a Product slot</h3><div class="row"><select id="ep" onchange="U.sel.ep=this.value;shell()">${S.products.filter(inPilot).map(p=>`<option value="${p.id}"${U.sel.ep===p.id?' selected':''}>${p.id} ${esc(p.name)}</option>`).join('')}</select></div>
+ ${(()=>{const p=prod(U.sel.ep||S.products.find(inPilot)?.id);if(!p)return'';return `<label>Name</label><input id="en" value="${esc(p.name)}" style="width:100%"><label>Problem statement</label><textarea id="ed">${esc(p.desc)}</textarea><label>Status</label><select id="es">${['Open','Forming','Active','Pivot','Closed','Startup track'].map(o=>`<option${o===p.status?' selected':''}>${o}</option>`).join('')}</select> <label><input type="checkbox" id="epd" ${p.personalData?'checked':''}> Uses personal data</label><p><button onclick="saveProd('${p.id}')">Save</button></p>`})()}</div>${vis('Dean SD')}`;
+window.togglePilot=(id,on)=>{const a=S.config.pilotStudios;if(on&&!a.includes(id))a.push(id);if(!on)S.config.pilotStudios=a.filter(x=>x!==id);audit(`${on?'Opened':'Closed'} Studio ${id} for registration`);refresh()};
+window.saveProd=pid=>{const p=prod(pid);p.name=$('en').value.trim()||p.name;p.desc=$('ed').value;p.status=$('es').value;p.personalData=$('epd').checked;if(p.personalData&&p.ethics==='Not required')p.ethics='Pending';p.named=true;audit('Edited '+pid);refresh('Saved')};
+
+PAGES.sdskill=()=>`<h2>Skill Maps & Certifications</h2><p class="sub">Every Product skill map links to KLU courses, the four mandatory global certifications and NSQF job-role standards via the Sector Skill Councils.</p>
+ <div class="card"><h3 style="margin-top:0">Mandatory certification slots (shown on every student's skill map)</h3>${S.config.certs.map((c,i)=>`<input id="cs${i}" value="${esc(c)}" style="width:100%;margin:3px 0">`).join('')}<p><button onclick="saveCerts()">Save</button> <span class="small muted">Replace with KLU's approved certification list for each programme.</span></p></div>
+ <div class="card"><table><tr><th>Studio</th><th>Core skills (all Products)</th><th>Studio skills</th><th>NSQF / SSC link</th><th>Avg cert progress (pilot students)</th></tr>
+ ${STUDIOS.map(s=>{const ss=S.students.filter(x=>x.product&&studioOf(prod(x.product)).id===s.id);const m=MISSIONS.find(x=>x.id===s.m);return `<tr><td>${s.id} ${esc(s.name)}</td><td class="small">${BASE_SKILLS.join(', ')}</td><td class="small">${s.extra.map(esc).join(', ')}</td><td class="small">${esc(m.ssc)}</td><td>${ss.length?r1(avg(ss.map(x=>avg(x.certs))))+'%':'—'}</td></tr>`}).join('')}</table></div>${vis('Dean SD; students see their own Product\'s map')}`;
+window.saveCerts=()=>{S.config.certs=S.config.certs.map((c,i)=>$('cs'+i).value.trim()||c);audit('Updated certification slots');refresh('Saved')};
+
+PAGES.sdmentors=()=>{const tot=MISSIONS.length*80;
+ return `<h2>Mentor Network & Sector Skill Councils</h2>
+ <div class="grid g4"><div class="card kpi"><div class="v">${tot}</div><div class="l">Industry mentor places (10 Board + 20 Studio + 50 Hub per Mission)</div></div><div class="card kpi"><div class="v">411</div><div class="l">Academic mentors (142 IITs · 58 IISc/IIITs · 111 foreign · 100 Indian profs abroad)</div></div>
+ <div class="card kpi"><div class="v">${S.faculty.length}</div><div class="l">KLU faculty guides (sample)</div></div><div class="card kpi"><div class="v">${S.acadReq.length}</div><div class="l">Academic consult requests</div></div></div>
+ <div class="card"><h3 style="margin-top:0">Academic mentors by Mission (a mentor can serve more than one Hub)</h3><table>${MISSIONS.map(m=>`<tr><td style="width:120px">${mchip(m.id)}</td><td>${bar(m.acad/170)}</td><td>${m.acad}</td></tr>`).join('')}</table></div>
+ <div class="card"><h3 style="margin-top:0">Mentor contact rhythm (weeks)</h3><div class="row">${Object.entries(S.config.rhythm).map(([k,v])=>`<label style="margin:0">${k}<br><input type="number" min="1" id="rh_${k}" value="${v}" style="width:70px"></label>`).join('')}<button onclick="saveRhythm()">Save</button></div>
+ <label>Annual Mission Board demo day</label><input type="date" id="dd" value="${esc(S.config.demoDay)}"> <button class="sm" onclick="S.config.demoDay=$('dd').value;refresh('Saved')">Set</button></div>
+ <div class="card"><h3 style="margin-top:0">Sector Skill Councils (top ranks for KLEF)</h3><table><tr><th>Council group</th><th>Rank score</th></tr>${SSC_LIST.map(([n,s])=>`<tr><td>${n}</td><td>${s}</td></tr>`).join('')}</table>
+ <p class="small muted">39 councils in 8 sector groups under NSDC, 229 contacts. Contact details stay on the SSC page with consent records and are not shown to students.</p>
+ <table><tr><th>Mission</th><th>Suggested councils</th><th>Use for students</th></tr>${MISSIONS.map(m=>`<tr><td>${mchip(m.id)}</td><td>${esc(m.ssc)}</td><td>${esc(m.sscUse)}</td></tr>`).join('')}</table></div>${vis('Dean SD')}`};
+window.saveRhythm=()=>{Object.keys(S.config.rhythm).forEach(k=>{const v=+$('rh_'+k).value;if(v>0)S.config.rhythm[k]=v});audit('Updated mentor rhythm');refresh('Saved')};
+
+PAGES.sdprop=()=>`<h2>Problem Proposals</h2><p class="sub">Problems brought by students from real users and partners.</p>
+ <div class="card"><table><tr><th>Title</th><th>Hub</th><th>User / source</th><th>Problem</th><th>By</th><th>Status</th><th></th></tr>
+ ${S.proposals.map(q=>`<tr><td>${esc(q.title)}</td><td>${esc(HUBS[q.hub].name)}</td><td>${esc(q.source)}</td><td class="small">${esc(q.desc)}</td><td>${q.by}</td><td>${esc(q.status)}</td><td>${q.status==='Pending'?`<button class="sm" onclick="decideProp('${q.id}','Approved')">Approve</button> <button class="sm sec" onclick="decideProp('${q.id}','Rejected')">Reject</button>`:''}</td></tr>`).join('')}</table></div>${vis('Dean SD')}`;
+window.decideProp=(id,d)=>{const q=S.proposals.find(x=>x.id===id);q.status=d;
+ if(d==='Approved'){const slot=S.products.find(p=>p.hub===q.hub&&!p.named&&!team(p.id).length);if(slot){slot.name=q.title;slot.desc=q.desc;slot.source='Student proposal ('+q.source+')';slot.named=true;q.status='Approved → '+slot.id}else q.status='Approved → Hub Project'}
+ audit(`${d} proposal ${id}`);refresh(q.status)};
+
+PAGES.sdfeeds=()=>`<h2>Opportunity Feeds</h2><p class="sub">Every feed has a named owner office. Items not updated for 14 days are flagged. Feeds are entered or imported from official sources, not scraped.</p>
+ <div class="card"><table><tr><th>Type</th><th>Title</th><th>Mission/Studio</th><th>Audience</th><th>Deadline</th><th>Owner</th><th>Updated</th><th></th></tr>
+ ${S.feeds.map(f=>`<tr><td>${f.type}</td><td>${esc(f.title)}<div class="small muted">${esc(f.detail)}</div></td><td>${esc(f.m||'all')} ${esc(f.st)}</td><td>${f.aud}</td><td>${f.deadline||'open'}</td><td class="small">${esc(f.owner)}</td><td>${f.updated} ${daysAgo(f.updated)>14?'<span class="pill bad">stale</span>':''}</td><td><button class="sm sec" onclick="touchFeed('${f.id}')">Mark checked</button></td></tr>`).join('')}</table></div>
+ <div class="card"><h3 style="margin-top:0">Add item</h3><div class="grid g3"><div><label>Type</label><select id="ft">${['Hackathon','Internship','Conference','Funding'].map(o=>`<option>${o}</option>`).join('')}</select></div><div><label>Studio</label><select id="fs"><option value="">All</option>${STUDIOS.map(s=>`<option value="${s.id}">${s.id} ${esc(s.name)}</option>`).join('')}</select></div><div><label>Audience</label><select id="fa"><option value="students">Students</option><option value="startup">Startup-track Products</option><option value="faculty">Faculty</option><option value="admin">Admin only</option></select></div></div>
+ <label>Title</label><input id="fti" style="width:100%"><div class="grid g3"><div><label>Deadline</label><input type="date" id="fd"></div><div><label>Owner office</label><input id="fo" value="Dean SD office"></div><div><label>Details</label><input id="fde"></div></div><p><button onclick="addFeed()">Add</button></p></div>${vis('Dean SD; owner offices')}`;
+window.touchFeed=id=>{S.feeds.find(f=>f.id===id).updated=today();audit('Checked feed '+id);refresh('Marked checked')};
+window.addFeed=()=>{const t=$('fti').value.trim();if(!t)return toast('Title needed');const st=$('fs').value;S.feeds.push({id:'f'+Date.now(),type:$('ft').value,title:t,st,m:st?STUDIOS.find(s=>s.id===st).m:'',deadline:$('fd').value,owner:$('fo').value,updated:today(),aud:$('fa').value,detail:$('fde').value});audit('Added feed item');refresh('Added')};
+
+PAGES.sdgate=()=>{const sem=S.config.sem;const ps=S.products.filter(p=>team(p.id).length);
+ return `<h2>Stage-Gate Decisions · ${esc(S.config.sems[sem].name)}</h2><p class="sub">Guide recommends; Dean SD decides Continue, Pivot, Close or Startup track. Startup-track Products see funding calls.</p>
+ <div class="card"><table><tr><th>Product</th><th>Guide recommendation</th><th>Note</th><th>Flags</th><th>Decision</th></tr>
+ ${ps.map(p=>{const g=p.gate[sem]||{};return `<tr><td>${p.id} ${esc(p.name)}</td><td>${esc(g.rec||'—')}</td><td class="small">${esc(g.note||'')}</td><td>${flagHtml(productFlags(p))}</td><td><select onchange="decideGate('${p.id}',this.value)"><option value="">—</option>${['Continue','Pivot','Close','Startup track'].map(o=>`<option${g.dec===o?' selected':''}>${o}</option>`).join('')}</select></td></tr>`}).join('')}</table></div>${vis('Dean SD')}`};
+window.decideGate=(pid,d)=>{const p=prod(pid),sem=S.config.sem;p.gate[sem]={...(p.gate[sem]||{}),dec:d};if(d)p.status=d==='Continue'?'Active':d==='Close'?'Closed':d;audit(`Gate decision ${pid}: ${d}`);refresh('Decision saved')};
+
+/* ---------------- Dean Academics ---------------- */
+PAGES.acscheme=()=>{const c=S.config,w=c.weights,tot=sum(Object.values(w));
+ return `<h2>Credit & Evaluation Scheme</h2><p class="sub">Status: ${c.schemeApproved?'<span class="pill ok">Approved</span>':'<span class="pill warn">Proposed</span>'} · Products earn credits each semester and are graded individually.</p>
+ <div class="card"><table><tr><th>Semester</th><th>Stage</th><th>Course code</th><th>L-T-P-S</th><th>Credits</th></tr>${c.sems.map((s,i)=>`<tr><td>${s.name}</td><td class="small">${esc(s.stage)}</td><td><input id="sc_${i}" value="${esc(s.code)}"></td><td><input id="sl_${i}" value="${esc(s.ltps)}" style="width:90px"></td><td><input id="sk_${i}" type="number" min="0" value="${s.credits}" style="width:60px"></td></tr>`).join('')}</table></div>
+ <div class="card"><h3 style="margin-top:0">Weights (must total 100)</h3><div class="grid g4">${[['weekly','Weekly reviews (CIE)'],['contrib','Contribution (CIE)'],['peer','Peer evaluation (CIE)'],['gate','Stage-gate demo (SEE)'],['viva','Individual viva (SEE)']].map(([k,l])=>`<div><label>${l}</label><input id="w_${k}" type="number" min="0" value="${w[k]}"></div>`).join('')}<div><label>Weeks per semester</label><input id="wps" type="number" min="8" value="${c.weeksPerSem}"></div></div>
+ <p>Current total: <b>${tot}</b> · CIE ${w.weekly+w.contrib+w.peer} / SEE ${w.gate+w.viva}</p>
+ <p><button onclick="saveScheme(false)">Save draft</button> <button onclick="saveScheme(true)">Save and approve</button></p>
+ <p class="small muted">Rules applied: members who miss a week's log lose that week's review marks; contribution is the student's share of team commits against a fair share; a team failing a gate does not automatically fail every member – individual viva and contribution still count.</p></div>${vis('Dean Academics; students see the approved scheme')}`};
+window.saveScheme=ap=>{const c=S.config;const w={};for(const k of Object.keys(c.weights)){const v=+$('w_'+k).value;if(!(v>=0))return toast('Weights must be numbers');w[k]=v}
+ if(sum(Object.values(w))!==100)return toast('Weights must total 100.');c.weights=w;c.sems.forEach((s,i)=>{s.code=$('sc_'+i).value;s.ltps=$('sl_'+i).value;s.credits=+$('sk_'+i).value});c.weeksPerSem=+$('wps').value||16;if(ap)c.schemeApproved=true;audit(ap?'Approved credit scheme':'Saved scheme draft');refresh(ap?'Scheme approved':'Draft saved')};
+
+PAGES.acmarks=()=>{const sem=S.config.sem,lk=S.config.locked[sem];const ss=S.students.filter(s=>s.product);
+ return `<h2>Marks Register · ${esc(S.config.sems[sem].name)}</h2><p class="sub">${ss.length} students · ${lk?'<span class="pill info">Locked</span>':'<span class="pill warn">Open</span>'}</p>
+ <div class="card"><div class="row noprint"><button onclick="exportMarks()">Export CSV</button><button class="sec" onclick="lockSem()" ${lk?'disabled':''}>Lock marks for semester</button><button class="sec" onclick="closeSem()" ${!lk||sem>=2?'disabled':''}>Close semester → ${sem<2?esc(S.config.sems[sem+1].name):'—'}</button></div>
+ <table style="margin-top:8px"><tr><th>Roll</th><th>Name</th><th>Dept</th><th>Product</th>${['Weekly','Contrib','Peer','Gate','Viva'].map(h=>`<th>${h}</th>`).join('')}<th>Total</th><th>Of</th></tr>
+ ${ss.map(s=>{const m=marks(s.roll,sem);return `<tr><td>${s.roll}</td><td>${esc(s.name)}</td><td>${s.dept}</td><td>${s.product}</td>${m.parts.map(p=>`<td>${p[1]==null?'—':r1(p[1])}</td>`).join('')}<td><b>${r1(m.total)}</b></td><td>${m.max}</td></tr>`}).join('')}</table></div>${vis('Dean Academics; guides see their own teams')}`};
+window.exportMarks=()=>{const sem=S.config.sem;const rows=[['Roll','Name','Dept','Product','Weekly','Contribution','Peer','Gate','Viva','Total','GradedOutOf']];S.students.filter(s=>s.product).forEach(s=>{const m=marks(s.roll,sem);rows.push([s.roll,s.name,s.dept,s.product,...m.parts.map(p=>p[1]==null?'':p[1].toFixed(1)),m.total.toFixed(1),m.max])});download('AIPS_marks_'+S.config.sems[sem].name.replace(/ /g,'_')+'.csv',rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv')};
+window.lockSem=()=>{if(!S.config.schemeApproved)return toast('Approve the credit scheme first.');S.config.locked[S.config.sem]=true;audit('Locked marks');refresh('Marks locked')};
+window.closeSem=()=>{S.config.sem++;S.config.week=1;audit('Closed semester');refresh('Moved to '+S.config.sems[S.config.sem].name)};
+
+PAGES.acy4=()=>{const ps=S.products.filter(p=>team(p.id).length);
+ return `<h2>Year-4 Continuity</h2><p class="sub">Products end in Y3 Sem 2, before the main Year-4 placement season. Set where each Product continues.</p>
+ <div class="card"><table><tr><th>Product</th><th>Status</th><th>Year-4 route</th></tr>${ps.map(p=>`<tr><td>${p.id} ${esc(p.name)}</td><td>${esc(p.status)}</td><td><select onchange="prod('${p.id}').y4=this.value;audit('Set Y4 route ${p.id}');refresh('Saved')"><option value="">— not set —</option>${['Continue as Y4 capstone project','Internship semester with partner company','Startup track (pre-incubation)','Close – student picks new capstone'].map(o=>`<option${p.y4===o?' selected':''}>${o}</option>`).join('')}</select></td></tr>`).join('')}</table></div>${vis('Dean Academics; students see their route on the Portfolio')}`};
+
+PAGES.acload=()=>{const fs=U.role==='hod'?S.faculty.filter(f=>f.dept===U.who):S.faculty;
+ return `<h2>Guide Workload</h2><p class="sub">Limit: 4 Products per guide. Suggested credit in workload: 1.5 hours per Product per week, counted in KRA-KPI.</p>
+ <div class="card"><table><tr><th>Guide</th><th>Dept</th><th>Products</th><th>Load</th><th>Hours/week</th><th>Reviews done this semester</th></tr>
+ ${fs.map(f=>{const l=guideLoad(f.id);return `<tr><td>${esc(f.name)}</td><td>${f.dept}</td><td>${l.map(p=>p.id).join(', ')||'—'}</td><td>${l.length} ${l.length>4?'<span class="pill bad">over</span>':''}</td><td>${(l.length*1.5).toFixed(1)}</td><td>${S.reviews.filter(r=>r.by===f.id&&r.sem===S.config.sem).length}</td></tr>`}).join('')}</table></div>${vis('Dean Academics; HoD for own department')}`};
+
+/* ---------------- Pro VC ---------------- */
+PAGES.pvcompute=()=>{const ps=S.products.filter(p=>team(p.id).length);
+ return `<h2>Compute Budget</h2><p class="sub">Per-Product allocation for GPU hours and LLM/API credits. AI features are metered so costs stay capped.</p>
+ <div class="card"><div class="row"><label style="margin:0">Default GPU hours / semester <input id="cg" type="number" value="${S.config.compute.gpu}" style="width:80px"></label><label style="margin:0">Default LLM credits (₹) <input id="cl" type="number" value="${S.config.compute.llm}" style="width:90px"></label><button onclick="saveCompute()">Apply to all pilot Products</button></div>
+ <p class="small muted">Pilot total: ${sum(ps.map(p=>p.gpuAlloc))} GPU hours · ₹${sum(ps.map(p=>p.llmAlloc)).toLocaleString('en-IN')} LLM credits. At 500 Products the same default is ${(S.config.compute.gpu*500).toLocaleString('en-IN')} GPU hours and ₹${(S.config.compute.llm*500).toLocaleString('en-IN')} per semester (sample rates).</p></div>
+ <div class="card"><table><tr><th>Product</th><th>GPU used / alloc</th><th></th><th>LLM ₹ used / alloc</th><th></th><th></th></tr>${ps.map(p=>`<tr><td>${p.id} ${esc(p.name)}</td><td>${p.gpuUsed} / ${p.gpuAlloc}</td><td>${bar(p.gpuUsed/p.gpuAlloc,'use')}</td><td>${p.llmUsed} / ${p.llmAlloc}</td><td>${bar(p.llmUsed/p.llmAlloc,'use')}</td><td><button class="sm sec" onclick="topUp('${p.id}')">Top up 25%</button></td></tr>`).join('')}</table></div>${vis('Pro VC; guide sees own Products')}`};
+window.saveCompute=()=>{S.config.compute={gpu:+$('cg').value||0,llm:+$('cl').value||0};S.products.filter(inPilot).forEach(p=>{p.gpuAlloc=S.config.compute.gpu;p.llmAlloc=S.config.compute.llm});audit('Set compute defaults');refresh('Applied')};
+window.topUp=pid=>{const p=prod(pid);p.gpuAlloc=Math.round(p.gpuAlloc*1.25);p.llmAlloc=Math.round(p.llmAlloc*1.25);audit('Compute top-up '+pid);refresh('Topped up')};
+
+PAGES.pvethics=()=>{const ps=S.products.filter(p=>team(p.id).length||p.personalData);const ss=S.students.filter(s=>s.product);
+ return `<h2>IP, Data & Ethics</h2>
+ <div class="grid g3"><div class="card kpi"><div class="v">${pct(ss.filter(s=>s.ip).length/Math.max(1,ss.length))}</div><div class="l">Students accepted IP & data declaration</div></div><div class="card kpi"><div class="v">${ps.filter(p=>p.personalData).length}</div><div class="l">Products using personal data</div></div><div class="card kpi"><div class="v">${ps.filter(p=>p.ethics==='Pending'||(p.ethics==='Review required'&&team(p.id).length)).length}</div><div class="l">Ethics reviews pending</div></div></div>
+ <div class="card"><h3 style="margin-top:0">Policy</h3><label>Status</label><select id="ips">${['Draft – pending Pro VC approval','Approved'].map(o=>`<option${S.config.ipStatus===o?' selected':''}>${o}</option>`).join('')}</select><label>Text</label><textarea id="ipt" style="min-height:140px">${esc(S.config.ipText)}</textarea><p><button onclick="saveIP()">Save policy</button></p></div>
+ <div class="card"><h3 style="margin-top:0">Ethics register</h3><table><tr><th>Product</th><th>Studio</th><th>Personal data</th><th>Ethics status</th></tr>${ps.map(p=>`<tr><td>${p.id} ${esc(p.name)}</td><td>${esc(studioOf(p).name)}</td><td>${p.personalData?'Yes':'No'}</td><td><select onchange="prod('${p.id}').ethics=this.value;audit('Ethics ${p.id}: '+this.value);refresh('Saved')">${['Not required','Review required','Pending','Cleared','Rejected'].map(o=>`<option${p.ethics===o?' selected':''}>${o}</option>`).join('')}</select></td></tr>`).join('')}</table>
+ <p class="small muted">Health (S7), finance (S4) and legal/civic (S3) Products need ethics clearance before user testing. Personal data handling follows the DPDP Act 2023.</p></div>${vis('Pro VC')}`};
+window.saveIP=()=>{S.config.ipStatus=$('ips').value;S.config.ipText=$('ipt').value;audit('Updated IP policy');refresh('Policy saved')};
+
+PAGES.pvmou=()=>`<h2>MoUs & Partners</h2><p class="sub">Students see only the usable terms of active MoUs for their Studio.</p>
+ <div class="card"><table><tr><th>Partner</th><th>Studio</th><th>Usable by students</th><th>Admin terms</th><th>Status</th></tr>${S.mous.map(m=>`<tr><td>${esc(m.partner)}</td><td>${m.studio}</td><td>${esc(m.usable)}</td><td class="small">${esc(m.admin)}</td><td>${esc(m.status)}</td></tr>`).join('')}</table></div>
+ <div class="card"><h3 style="margin-top:0">Add MoU</h3><div class="grid g2"><div><label>Partner</label><input id="mo_p" style="width:100%"></div><div><label>Studio</label><select id="mo_s">${STUDIOS.map(s=>`<option>${s.id}</option>`).join('')}</select></div></div><label>Usable terms (shown to students)</label><input id="mo_u" style="width:100%"><label>Admin terms (hidden)</label><input id="mo_a" style="width:100%"><p><button onclick="addMou()">Add</button></p></div>${vis('Pro VC')}`;
+window.addMou=()=>{const p=$('mo_p').value.trim();if(!p)return toast('Partner name needed');S.mous.push({partner:p,studio:$('mo_s').value,usable:$('mo_u').value,admin:$('mo_a').value,status:'Active'});audit('Added MoU '+p);refresh('Added')};
+
+/* ---------------- Outcomes / President ---------------- */
+function outcomes(){const ss=S.students.filter(s=>s.product),act=activeProducts(),sem=S.config.sem,wk=S.config.week;
+ const due=act.filter(p=>p.guide&&team(p.id).length).length*Math.max(0,wk-1),got=S.reviews.filter(r=>r.sem===sem&&r.week<wk).length;
+ return{products:act.length,students:ss.length,hub:S.students.filter(s=>s.tier==='Hub Project').length,review:due?got/due:null,
+  logs:S.logs.filter(l=>l.sem===sem).length/Math.max(1,ss.length*wk),risk:ss.filter(s=>studentFlags(s.roll).some(f=>!f.startsWith('Cert')&&!f.startsWith('IP'))).length,
+  cert:avg(ss.map(s=>avg(s.certs))),deployed:S.products.filter(p=>p.deployed).length,users:sum(S.products.map(p=>p.users)),papers:sum(S.products.map(p=>p.papers)),
+  intern:ss.filter(s=>s.internship).length,startup:S.products.filter(p=>p.status==='Startup track').length,ethicsP:S.products.filter(p=>p.ethics==='Pending').length}}
+PAGES.outcomes=()=>{const o=outcomes();const k=(v,l)=>`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+ return `<h2>Outcomes</h2><p class="sub">Measured from ERP records each week. Research targets from the proposal: 5, 15 and 30 papers/datasets in Years 1–3 (planning figures).</p>
+ <div class="grid g4">${k(o.products,'Active Products')}${k(o.students,'Students in Products')}${k(o.hub,'Students in Hub Projects')}${k(o.risk,'Students at risk')}
+ ${k(o.review==null?'—':pct(o.review),'Guide review compliance')}${k(pct(o.logs),'Student log submission')}${k(r1(o.cert)+'%','Avg certification progress')}${k(o.ethicsP,'Ethics reviews pending')}
+ ${k(o.deployed,'Products deployed')}${k(o.users,'Real users reached')}${k(o.papers+' / 5','Papers & datasets (Y1 target)')}${k(o.intern,'Internships secured')}</div>
+ <div class="card"><h3 style="margin-top:0">Record a Product result</h3><div class="row"><select id="oc_p">${S.products.filter(p=>team(p.id).length).map(p=>`<option>${p.id}</option>`).join('')}</select><label style="margin:0"><input type="checkbox" id="oc_d"> deployed</label><label style="margin:0">users <input id="oc_u" type="number" min="0" style="width:80px"></label><label style="margin:0">papers/datasets <input id="oc_r" type="number" min="0" style="width:60px"></label><button onclick="saveOutcome()">Save</button></div></div>${vis('Principal, Dean SD, Pro VC, President')}`};
+window.saveOutcome=()=>{const p=prod($('oc_p').value);p.deployed=$('oc_d').checked||p.deployed;if($('oc_u').value!=='')p.users=+$('oc_u').value;if($('oc_r').value!=='')p.papers=+$('oc_r').value;audit('Recorded outcome '+p.id);refresh('Saved')};
+
+const ISSUES=[['Coverage','500 Products × 6 ≈ 3,000 students of ~8,000 per cohort; Hub Project tier added for the rest'],['Overlapping cohorts','Two cohorts overlap for one semester; ~1,000 live Products at full scale'],['Branch balance','4 branches share one slot per batch; exceptions approved by Dean SD'],['Hardware Hubs','EdgeSpark, KernelCraft, QualityEye, SimBot need lab allotment'],['Mentor load','Industry mentors moved to fortnightly/monthly; KLU guide weekly'],['Placement timing','Year-4 route set for every Product'],['Salary claim','INR 6–38 LPA claim not shown to students until verified'],['Live data','Named feed owners; no scraping; SSC contacts admin-only with consent'],['Credit scheme','Credit and evaluation scheme set by Dean Academics'],['IP policy','IP, data and ethics policy set by Pro VC']];
+PAGES.exec=()=>{const o=outcomes();const cohort=8000;
+ return `<h2>Executive Dashboard</h2><p class="sub">AI Product Studios pilot · ${esc(S.config.sems[S.config.sem].name)}, week ${S.config.week}</p>
+ <div class="grid g4"><div class="card kpi"><div class="v">${o.products} / 500</div><div class="l">Active Products vs full-scale design</div>${bar(o.products/500)}</div>
+ <div class="card kpi"><div class="v">${o.students+o.hub}</div><div class="l">Students reached (Products + Hub Projects)</div><div class="small muted">${pct((o.students+o.hub)/cohort,1)} of a ~8,000 cohort; ${pct((o.students+o.hub)/32000,2)} of ~32,000</div></div>
+ <div class="card kpi"><div class="v">${o.review==null?'—':pct(o.review)}</div><div class="l">Weekly review compliance</div></div>
+ <div class="card kpi"><div class="v" style="color:var(--bad)">${o.risk}</div><div class="l">Students at risk</div></div></div>
+ <div class="card"><h3 style="margin-top:0">Scale decision</h3><p class="small">Report recommendation: stay at pilot scale for one full three-semester cycle, then decide.</p>
+ <div class="row"><select id="sd">${['Continue pilot (1–2 Studios)','Expand to 4 Studios next cohort','Scale to all 10 Studios (500 Products)'].map(x=>`<option${S.config.scaleDecision&&S.config.scaleDecision.d===x?' selected':''}>${x}</option>`).join('')}</select><input id="sdn" placeholder="Note / conditions" style="flex:1" value="${esc(S.config.scaleDecision?.n||'')}"><button onclick="saveScale()">Record decision</button></div>
+ ${S.config.scaleDecision?`<p class="small muted">Recorded ${esc(S.config.scaleDecision.t)}: ${esc(S.config.scaleDecision.d)}</p>`:''}</div>
+ <div class="card"><h3 style="margin-top:0">Open issues from the feasibility report</h3><table><tr><th>Issue</th><th>How the module handles it</th><th>Status</th></tr>${ISSUES.map(([i,h])=>{const st=i==='Credit scheme'?(S.config.schemeApproved?'Approved':'Open – awaiting approval'):i==='IP policy'?(S.config.ipStatus==='Approved'?'Approved':'Open – awaiting approval'):(S.issues[i]||'Handled in module');return `<tr><td><b>${i}</b></td><td>${h}</td><td><span class="pill ${st.startsWith('Open')?'warn':'ok'}">${st}</span></td></tr>`}).join('')}</table></div>${vis('President')}`};
+window.saveScale=()=>{S.config.scaleDecision={d:$('sd').value,n:$('sdn').value,t:new Date().toLocaleString()};audit('Scale decision: '+$('sd').value);refresh('Decision recorded')};
+
+/* ---------------- Pilot Test & Evaluation ---------------- */
+const TRACE=[
+ // [id, source, requirement, feature/page, roles]
+ ['D1','Blueprint §2','5 Missions with vision and mission','Studios Catalogue','All (SSC pairing: admins)'],
+ ['D2','Blueprint §3','10 AI Studios with vision, mission, student gain','Catalogue; My Product','All'],
+ ['D3','Blueprint §4','50 Venture Hubs and what each builds','Catalogue','All'],
+ ['D4','Blueprint §1, §5','500 Products, P-numbered, 10 per Hub (P051 CanteenCast in ChronoCast)','Catalogue; Join a Product','All'],
+ ['D5','Blueprint §1','Batch of 6: 2 CSE, 1 ECE, 2 AI&DS, 1 EEE/Mech/Civil/Biotech','Join a Product (slot check); Teams & Registration','Student, Dean SD'],
+ ['D6','Blueprint §5','First registrant is Team Head','Provisional Head + guide confirmation','Student, Guide'],
+ ['D7','Blueprint §5','One Product per student, checked by roll number','Join a Product validation','Student'],
+ ['D8','Blueprint §5','Three-semester journey Y2S2 → Y3S1 → Y3S2 with stages','Header, My Product stage, Credit scheme','All'],
+ ['D9','Blueprint §5, §7','Skill map: subjects, electives, languages with learning links; KLU syllabus mapping','My Product → Skill map','Student, Dean SD'],
+ ['D10','Blueprint §5','Weekly assessments, progress tracked on dashboard','Weekly Log; Weekly Review','Student, Guide'],
+ ['D11','Blueprint §6','Hackathons mapped to Missions/Studios/Hubs','Opportunities; Opportunity Feeds','Student, Dean SD'],
+ ['D12','Blueprint §6','Conferences: who attends, cost, registration','Opportunity Feeds (admin); student paper tracks only','Dean SD; Student (presentable only)'],
+ ['D13','Blueprint §6','Internships with stipend, eligibility, deadlines','Opportunities','Student'],
+ ['D14','Blueprint §6','Funding calls for faculty, students, startups','Feeds; shown to startup-track students','Dean SD, Pro VC, startup students'],
+ ['D15','Blueprint §6','MoU partners and terms','MoUs & Partners; usable terms on My Product','Pro VC; Student (usable terms)'],
+ ['D16','Blueprint §6, §8','39 Sector Skill Councils, ranks, Mission pairing','Mentor Network & SSCs; NSQF line on skill map','Dean SD; Student (NSQF link)'],
+ ['D17','Blueprint §8','411 Academic Mentors mapped by Mission','Mentor Network; consult request','Dean SD; Student (request)'],
+ ['D18','Blueprint §8','Four mentor rings: Mission Board, Studio, Hub, Assigned + spare','My Product → My mentors','Student, Guide, Dean SD'],
+ ['D19','Blueprint §8','Contact rhythm weekly/monthly/semester/yearly','Mentor Meetings; rhythm settings; overdue flag','Guide, Dean SD'],
+ ['D20','Blueprint §7','Four pillars and benefit by semester','Portfolio → Benefit by semester','Student'],
+ ['D21','Blueprint §7','Research: papers, datasets, copyrights; targets 5/15/30','Outcomes','Admins'],
+ ['D22','Blueprint §7, §9','Placements: deployed product, portfolio, referrals','Portfolio; Outcomes','Student, Admins'],
+ ['D23','Blueprint §1','Mapping to 59 national missions','Catalogue note (admin)','Admins only'],
+ ['R1','Report gap 1','Credit and evaluation scheme (codes, L-T-P-S, CIE/SEE, rubric)','Credit & Evaluation Scheme; My Assessment','Dean Academics; Student'],
+ ['R2','Report gap 2','KLU faculty guide per Product, workload counted','Teams & Registration; Guide Workload','Dean SD, Dean Academics, HoD'],
+ ['R3','Report gap 3','Link to 4 mandatory certifications and NSQF Skill Spine','Skill Maps & Certifications; My Product','Dean SD; Student'],
+ ['R4','Report gap 4','Individual assessment: contribution, peer, viva, dropout flags','Individual Assessment; My Assessment','Guide; Student'],
+ ['R5','Report gap 5','Team formation on fit; Head confirmed later','Join a Product (fit score); Confirm Team Head','Student, Guide'],
+ ['R6','Report gap 6','Compute and tools budget per Product','Compute Budget','Pro VC'],
+ ['R7','Report gap 7','IP, data (DPDP) and ethics policy','IP, Data & Ethics; IP Declaration','Pro VC; Student'],
+ ['R8','Report gap 8','Stage gates with continue/pivot/close','Stage-Gate Recommendation; Stage-Gate Decisions','Guide; Dean SD'],
+ ['R9','Report gap 9','Outcome metrics per Product, student, Hub','Outcomes; Executive Dashboard','Principal, Dean SD, Pro VC, President'],
+ ['R10','Report gap 10','Lighter tier for other students incl. non-engineering','Hub Project registration','Student'],
+ ['R11','Report gap 11','Continuity into Year-4 capstone, internship, placements','Year-4 Continuity; Portfolio','Dean Academics; Student'],
+ ['R12','Report gap 12','Real problem sources from users and partners','Propose a Problem; Problem Proposals','Student; Dean SD'],
+ ['R13','Report gap 13','Startup pathway','Stage gate "Startup track"; funding feed unlocks','Dean SD; Student'],
+ ['R14','Report gap 14','Named owners and update cycle for live feeds','Opportunity Feeds (owner, stale flag)','Dean SD'],
+ ['I1','Report issues','Coverage and scale tracking vs 500 and cohort size','Executive Dashboard; Catalogue & Pilot Scope','President, Dean SD'],
+ ['I2','Report issues','Hardware Hubs need labs despite "software-only"','Lab flag and allotment','Dean SD; Student'],
+ ['I3','Report issues','Mentor and guide overload','Guide Workload; over-limit flags','Dean Academics, HoD'],
+ ['I4','Report issues','Unverified salary claim and personal contact data kept from students','Not shown in student views','—'],
+ ['P1','Pilot','Role-based visibility for Student, Guide, HoD, Principal, Dean SD, Dean Academics, Pro VC, President','Sign-in selector; menus','All'],
+ ['P2','Pilot','Audit trail of actions','Audit log (this page)','Admins'],
+ ['P3','Pilot','Performance at full scale (500 and 1,000 Products)','Scale test (this page)','Admins']];
+
+PAGES.test=()=>{const res=U.scale;const T=S.tests;const done=TRACE.filter(t=>T[t[0]]&&T[t[0]].st).length,pass=TRACE.filter(t=>T[t[0]]&&T[t[0]].st==='Pass').length;
+ return `<h2>Pilot Test & Evaluation</h2><p class="sub">Run the sample batch, check every requirement, and measure performance before ERP deployment.</p>
+ <div class="grid g3">
+ <div class="card"><h3 style="margin-top:0">Run the sample batch</h3><p class="small">Advances one week: active students submit logs (silent members mostly do not), compute is consumed.</p><label><input type="checkbox" id="autoRev" checked> Also auto-fill guide reviews for last week</label><p><button onclick="simWeek()">Simulate next week</button></p></div>
+ <div class="card"><h3 style="margin-top:0">Data</h3><p class="small">${S.students.length} students · ${S.products.filter(p=>team(p.id).length).length} teams · ${S.logs.length} logs · ${S.reviews.length} reviews · state ${(JSON.stringify(S).length/1024).toFixed(0)} KB</p><div class="row"><button class="sec" onclick="exportState()">Export data (JSON)</button><button class="danger" onclick="resetAll()">Reset sample data</button></div></div>
+ <div class="card"><h3 style="margin-top:0">Performance</h3><p class="small">Last page render: ${r1(U.lastRender||0)} ms</p><div class="row"><button onclick="scaleTest(500)">Scale test: 500 Products</button><button class="sec" onclick="scaleTest(1000)">1,000 (overlapping cohorts)</button></div>
+ ${res?`<table class="small" style="margin-top:8px">${res.map(([k,v])=>`<tr><td>${k}</td><td><b>${v}</b></td></tr>`).join('')}</table>`:''}</div></div>
+ <div class="card"><h3 style="margin-top:0">Traceability: document and report → feature → visibility</h3><p class="small">Tested ${done}/${TRACE.length} · passed ${pass}. Sign in as the listed role, open the feature, and record the result.</p>
+ <table><tr><th>ID</th><th>Source</th><th>Requirement</th><th>Where in module</th><th>Visible to</th><th>Result</th><th>Notes</th></tr>
+ ${TRACE.map(([id,src,req,feat,roles])=>`<tr><td>${id}</td><td class="small">${src}</td><td>${esc(req)}</td><td class="small">${esc(feat)}</td><td class="small">${esc(roles)}</td><td><select onchange="setTest('${id}','st',this.value)">${['','Pass','Fail','Needs change'].map(o=>`<option${(T[id]||{}).st===o?' selected':''}>${o}</option>`).join('')}</select></td><td><input value="${esc((T[id]||{}).note||'')}" onchange="setTest('${id}','note',this.value)" style="width:150px"></td></tr>`).join('')}</table>
+ <p><button class="sec" onclick="exportTests()">Export test results (CSV)</button></p></div>
+ <div class="card"><h3 style="margin-top:0">Visibility matrix (menus per role)</h3><table><tr><th>Role</th><th>Pages</th></tr>${Object.entries(ROLES).map(([k,v])=>`<tr><td>${v}</td><td class="small">${(k==='student'?[...NAV.student,...NAV.studentNew.filter(x=>x[1]==='register')]:NAV[k]).map(x=>x[2]).join(' · ')}</td></tr>`).join('')}</table></div>
+ <div class="card"><h3 style="margin-top:0">Audit log</h3><table class="small"><tr><th>When</th><th>Who</th><th>Action</th></tr>${S.audit.slice(0,40).map(a=>`<tr><td>${esc(a.t)}</td><td>${esc(a.who)}</td><td>${esc(a.what)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">No actions yet</td></tr>'}</table></div>`};
+window.setTest=(id,k,v)=>{S.tests[id]={...(S.tests[id]||{}),[k]:v};save()};
+window.simWeek=()=>{const c=S.config;const auto=$('autoRev').checked;const R=rng(c.week*97+c.sem*13+S.logs.length);
+ if(auto)activeProducts().filter(p=>p.guide&&team(p.id).length).forEach(p=>{if(!S.reviews.some(r=>r.product===p.id&&r.sem===c.sem&&r.week===c.week)){const ri=()=>5+Math.floor(R()*5);S.reviews.push({product:p.id,sem:c.sem,week:c.week,by:p.guide,scores:{progress:ri(),quality:ri(),teamwork:ri(),learning:ri()},comment:'[Simulated review]'})}});
+ if(c.week>=c.weeksPerSem){audit('Simulated end of semester');return refresh('Semester has ended – do stage gates, lock marks, then close the semester.')}
+ c.week++;
+ S.students.filter(s=>s.product&&prod(s.product).status!=='Closed').forEach(s=>{if(S.logs.some(l=>l.roll===s.roll&&l.sem===c.sem&&l.week===c.week))return;if(s.silent&&R()>.35)return;if(!s.silent&&R()>.95)return;
+  S.logs.push({roll:s.roll,product:s.product,sem:c.sem,week:c.week,hours:s.silent?1+Math.floor(R()*3):5+Math.floor(R()*6),commits:s.silent?Math.floor(R()*2):3+Math.floor(R()*12),text:'[Simulated] Feature work and testing',blockers:''})});
+ activeProducts().forEach(p=>{p.gpuUsed=Math.min(p.gpuAlloc*1.1,+(p.gpuUsed+R()*3).toFixed(1));p.llmUsed=Math.round(p.llmUsed+R()*250)});
+ S.students.forEach(s=>{if(s.product)s.certs=s.certs.map(v=>Math.min(100,v+Math.floor(R()*4)))});
+ audit('Simulated week '+c.week);refresh('Moved to week '+c.week)};
+window.resetAll=()=>{if(!confirm('Reset all pilot data to the original sample batch? Test results and changes will be lost.'))return;S=seed();U.sel={};refresh('Sample data reset')};
+window.exportState=()=>download('AIPS_pilot_data.json',JSON.stringify(S,null,1),'application/json');
+window.exportTests=()=>{const rows=[['ID','Source','Requirement','Feature','Visible to','Result','Notes']];TRACE.forEach(t=>rows.push([...t,(S.tests[t[0]]||{}).st||'',(S.tests[t[0]]||{}).note||'']));download('AIPS_test_results.csv',rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv')};
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+window.scaleTest=n=>{const R=rng(n);const t0=performance.now();
+ const prods=Array.from({length:n},(_,i)=>({id:'X'+i}));const studs=[];prods.forEach(p=>{for(let j=0;j<6;j++)studs.push({roll:p.id+'-'+j,product:p.id})});
+ const logs=[];const W=16;studs.forEach(s=>{for(let w=1;w<=W;w++)logs.push({roll:s.roll,product:s.product,week:w,commits:Math.floor(R()*12)})});
+ const revs=[];prods.forEach(p=>{for(let w=1;w<=W;w++)revs.push({product:p.id,week:w,t:20+R()*20})});
+ const t1=performance.now();
+ const byRoll=new Map(),byProd=new Map(),revBy=new Map();
+ logs.forEach(l=>{const a=byRoll.get(l.roll)||{n:0,c:0};a.n++;a.c+=l.commits;byRoll.set(l.roll,a);byProd.set(l.product,(byProd.get(l.product)||0)+l.commits)});
+ revs.forEach(r=>{const a=revBy.get(r.product)||[];a.push(r.t);revBy.set(r.product,a)});
+ const out=studs.map(s=>{const a=byRoll.get(s.roll),tc=byProd.get(s.product)||1,rv=revBy.get(s.product);const weekly=avg(rv)/40*100*(a.n/rv.length);const contrib=Math.min(100,a.c/tc*6*100);return weekly*.4+contrib*.1});
+ const t2=performance.now();
+ const host=document.createElement('div');host.style.display='none';document.body.appendChild(host);
+ host.innerHTML='<table>'+out.map((v,i)=>`<tr><td>${studs[i].roll}</td><td>${v.toFixed(1)}</td></tr>`).join('')+'</table>';host.offsetHeight;
+ const t3=performance.now();host.remove();
+ const bytes=JSON.stringify({prods,studs,logs,revs}).length;
+ U.scale=[['Products',n.toLocaleString('en-IN')],['Students',studs.length.toLocaleString('en-IN')],['Weekly logs (16 weeks)',logs.length.toLocaleString('en-IN')],['Generate data',(t1-t0).toFixed(0)+' ms'],['Compute marks for all students (indexed)',(t2-t1).toFixed(0)+' ms'],['Render full marks register',(t3-t2).toFixed(0)+' ms'],['Data size for one semester',(bytes/1048576).toFixed(1)+' MB'],['Verdict',(t2-t1)<1500?'Fast enough in-browser; ERP server should still paginate registers':'Needs server-side aggregation']];
+ audit('Ran scale test '+n);shell()};
+
+/* ---------------- Boot ---------------- */
+if(!load()||!S||S.version!==1){S=seed();save()}
+shell();
+</script>
+</body>
+</html>
